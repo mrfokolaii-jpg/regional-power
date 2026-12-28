@@ -10,7 +10,6 @@ config/icon="res://icon.jpg"
 
 [autoload]
 GameState="*res://scripts/game_state.gd"
-StageDB="*res://scripts/stage_db.gd"
 
 [display]
 window/size/viewport_width=1280
