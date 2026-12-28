@@ -11,28 +11,73 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Templates + icon + script fixes
+      - name: Templates + assets + script fixes
         run: |
           set -e
           mkdir -p "$HOME/.local/share/godot/export_templates"
           cp -a /root/.local/share/godot/export_templates/. "$HOME/.local/share/godot/export_templates/"
           test -f "$HOME/.local/share/godot/export_templates/4.2.2.stable/android_debug.apk"
-          sed -i 's/var dmg :=/var dmg: int =/g' godot/scripts/main.gd
+          sed -i 's/var dmg :=/var dmg: int =/g' godot/scripts/main.gd || true
+          sed -i 's/Regional Power/شورش به کشور/g' godot/scripts/main.gd || true
           rm -f godot/scripts/stage/stage_db.gd
 
-          # User icon: jpg/png preferred; convert jpg -> png for Android
+          mkdir -p godot/assets/characters godot/assets/stages
+
+          # Decode base64 pack if present
+          if [ -d godot/assets/pack ]; then
+            for name in iran russia china korea tehran isfahan; do
+              if [ -f "godot/assets/pack/${name}.n" ]; then
+                n=$(cat "godot/assets/pack/${name}.n")
+                : > /tmp/${name}.b64
+                for i in $(seq 0 $((n-1))); do
+                  cat "godot/assets/pack/${name}.${i}.txt" >> /tmp/${name}.b64 || true
+                done
+                if [ "$name" = tehran ] || [ "$name" = isfahan ]; then
+                  base64 -d /tmp/${name}.b64 > "godot/assets/stages/${name}.jpg" 2>/dev/null || true
+                else
+                  base64 -d /tmp/${name}.b64 > "godot/assets/characters/${name}.png" 2>/dev/null || true
+                fi
+              fi
+            done
+          fi
+
+          # Fallback stylized characters if PNG missing (ImageMagick)
+          if command -v convert >/dev/null 2>&1; then
+            gen_char() {
+              local out="$1" bg="$2" label="$3" accent="$4"
+              convert -size 360x540 "xc:${bg}" \
+                -fill "${accent}" -draw "roundrectangle 80,80 280,300 20,20" \
+                -fill "#e8c4a8" -draw "circle 180,120 180,70" \
+                -fill "#1a1a1a" -draw "rectangle 120,480 160,530" -draw "rectangle 200,480 240,530" \
+                -gravity south -fill white -pointsize 36 -annotate +0+24 "${label}" \
+                "$out"
+            }
+            [ -f godot/assets/characters/iran.png ] || gen_char godot/assets/characters/iran.png '#1e3d2f' 'ایران' '#3d8b5a'
+            [ -f godot/assets/characters/russia.png ] || gen_char godot/assets/characters/russia.png '#1a2744' 'روسیه' '#3a5080'
+            [ -f godot/assets/characters/china.png ] || gen_char godot/assets/characters/china.png '#3a1515' 'چین' '#a03030'
+            [ -f godot/assets/characters/korea.png ] || gen_char godot/assets/characters/korea.png '#2a2a2e' 'کره' '#d0d0d8'
+
+            [ -f godot/assets/stages/tehran.jpg ] || convert -size 960x540 gradient:'#0a1520'-'#1a3040' \
+              -fill '#0d1a22' -draw 'rectangle 0,400 960,540' \
+              -fill '#2a4050' -draw 'rectangle 40,200 120,400' -draw 'rectangle 200,160 300,400' \
+              -draw 'rectangle 400,220 480,400' -draw 'rectangle 600,140 720,400' \
+              -fill '#c9a227' -pointsize 28 -annotate +40+60 'TEHRAN' godot/assets/stages/tehran.jpg
+            [ -f godot/assets/stages/isfahan.jpg ] || convert -size 960x540 gradient:'#2a1810'-'#4a3020' \
+              -fill '#3a2818' -draw 'rectangle 0,400 960,540' \
+              -fill '#1a6b6b' -draw 'roundrectangle 100,120 280,380 8,8' \
+              -fill '#c9a227' -pointsize 28 -annotate +40+60 'ISFAHAN' godot/assets/stages/isfahan.jpg
+          fi
+
+          # Icon
           if [ -f godot/icon.jpg ] && command -v convert >/dev/null 2>&1; then
-            convert -resize 192x192 godot/icon.jpg godot/icon.png || cp godot/icon.jpg godot/icon.png || true
+            convert -resize 192x192 godot/icon.jpg godot/icon.png || true
           fi
           if [ -f godot/icon.png ]; then
             sed -i 's|config/icon=".*"|config/icon="res://icon.png"|' godot/project.godot
           elif [ -f godot/icon.jpg ]; then
             sed -i 's|config/icon=".*"|config/icon="res://icon.jpg"|' godot/project.godot
-          elif [ -f godot/icon.svg ]; then
-            sed -i 's|config/icon=".*"|config/icon="res://icon.svg"|' godot/project.godot
           fi
-          ls -la godot/icon.* || true
-          cat godot/project.godot | head -15
+          ls -la godot/assets/characters/ godot/assets/stages/ || true
 
       - name: Keystore + export preset
         run: |
@@ -58,7 +103,7 @@ jobs:
             'export_filter="all_resources"' \
             'include_filter=""' \
             'exclude_filter=""' \
-            'export_path="../build/RegionalPower-Godot.apk"' \
+            'export_path="../build/ShureshBeKeshvar.apk"' \
             'encryption_include_filters=""' \
             'encryption_exclude_filters=""' \
             'encrypt_pck=false' \
@@ -81,10 +126,10 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=11' \
-            'version/name="1.3.1"' \
-            'package/unique_name="com.mrfokolaii.regionalpower.godot"' \
-            'package/name="Regional Power"' \
+            'version/code=14' \
+            'version/name="1.4.0"' \
+            'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
+            'package/name="شورش به کشور"' \
             'package/signed=true' \
             'package/app_category=2' \
             'package/retain_data_on_uninstall=false' \
@@ -111,7 +156,7 @@ jobs:
         run: |
           set -e
           GODOT=$(command -v godot)
-          "$GODOT" --headless --path . --import 2>&1 | tail -20 || true
+          "$GODOT" --headless --path . --import 2>&1 | tail -30 || true
 
           mkdir -p "$HOME/.config/godot" /root/.config/godot
           for DEST in "$HOME/.config/godot/editor_settings-4.tres" "$HOME/.config/godot/editor_settings-4.2.tres" /root/.config/godot/editor_settings-4.tres; do
@@ -128,16 +173,16 @@ jobs:
           done
 
           mkdir -p ../build
-          "$GODOT" --headless --path . --export-debug "Android" "../build/RegionalPower-Godot.apk" 2>&1 | tee /tmp/export.log
-          if [ ! -f ../build/RegionalPower-Godot.apk ]; then
+          "$GODOT" --headless --path . --export-debug "Android" "../build/ShureshBeKeshvar.apk" 2>&1 | tee /tmp/export.log
+          if [ ! -f ../build/ShureshBeKeshvar.apk ]; then
             echo "=== FAIL LOG ==="
             cat /tmp/export.log
             exit 1
           fi
-          ls -lh ../build/RegionalPower-Godot.apk
+          ls -lh ../build/ShureshBeKeshvar.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RegionalPower-Godot-apk
-          path: build/RegionalPower-Godot.apk
+          name: ShureshBeKeshvar-apk
+          path: build/ShureshBeKeshvar.apk
           if-no-files-found: error
