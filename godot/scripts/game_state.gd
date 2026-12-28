@@ -1,9 +1,9 @@
 extends Node
-## Global progress, character, XP
+## Global progress, character, XP — شورش به کشور
 
-const CHAR_NAMES := ["ایران", "روسیه", "چین", "کره"]
-const CHAR_ROLES := ["مبارز", "ژنرال", "سرباز", "مأمور"]
-const CHAR_COLORS := [Color(0.27, 0.59, 0.35), Color(0.25, 0.35, 0.65), Color(0.75, 0.2, 0.2), Color(0.9, 0.9, 0.95)]
+const CHAR_NAMES := ["ایران", "روسیه", "چین", "کره شمالی"]
+const CHAR_ROLES := ["مبارز شهری", "ژنرال", "سرباز", "مأمور"]
+const CHAR_COLORS := [Color(0.27, 0.59, 0.35), Color(0.25, 0.35, 0.65), Color(0.75, 0.2, 0.2), Color(0.92, 0.92, 0.95)]
 const CHAR_PWR := [4, 3, 5, 3]
 const CHAR_SPD := [4, 3, 3, 5]
 const CHAR_HP := [110, 100, 120, 95]
@@ -21,7 +21,7 @@ func _load() -> void:
 	if cfg.load("user://save.cfg") == OK:
 		unlocked_stage = int(cfg.get_value("p", "unlocked", 1))
 		xp = int(cfg.get_value("p", "xp", 0))
-		selected_char = int(cfg.get_value("p", "char", 0))
+		selected_char = clampi(int(cfg.get_value("p", "char", 0)), 0, 3)
 
 func save() -> void:
 	var cfg := ConfigFile.new()
