@@ -2,14 +2,15 @@
 config_version=5
 
 [application]
-config/name="Regional Power"
-config/description="پاک‌سازی ۱۰۰ شهر ایران — beat-em-up"
+config/name="شورش به کشور"
+config/description="پاک‌سازی ۱۰۰ شهر ایران — beat-em-up سبک شورش در شهر"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.2", "Mobile")
 config/icon="res://icon.jpg"
 
 [autoload]
 GameState="*res://scripts/game_state.gd"
+StageDB="*res://scripts/stage_db.gd"
 
 [display]
 window/size/viewport_width=1280
