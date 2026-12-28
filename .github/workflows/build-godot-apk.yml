@@ -17,13 +17,13 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates"
           cp -a /root/.local/share/godot/export_templates/. "$HOME/.local/share/godot/export_templates/"
           test -f "$HOME/.local/share/godot/export_templates/4.2.2.stable/android_debug.apk"
+          python3 tools/patch_walk_anim.py || true
           sed -i 's/var dmg :=/var dmg: int =/g' godot/scripts/main.gd || true
           sed -i 's/Regional Power/شورش به کشور/g' godot/scripts/main.gd || true
           rm -f godot/scripts/stage/stage_db.gd
 
           mkdir -p godot/assets/characters godot/assets/stages
 
-          # Decode base64 pack if present
           if [ -d godot/assets/pack ]; then
             for name in iran russia china korea tehran isfahan; do
               if [ -f "godot/assets/pack/${name}.n" ]; then
@@ -41,7 +41,6 @@ jobs:
             done
           fi
 
-          # Fallback stylized characters if PNG missing (ImageMagick)
           if command -v convert >/dev/null 2>&1; then
             gen_char() {
               local out="$1" bg="$2" label="$3" accent="$4"
@@ -68,7 +67,6 @@ jobs:
               -fill '#c9a227' -pointsize 28 -annotate +40+60 'ISFAHAN' godot/assets/stages/isfahan.jpg
           fi
 
-          # Icon
           if [ -f godot/icon.jpg ] && command -v convert >/dev/null 2>&1; then
             convert -resize 192x192 godot/icon.jpg godot/icon.png || true
           fi
@@ -126,8 +124,8 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=14' \
-            'version/name="1.4.0"' \
+            'version/code=15' \
+            'version/name="1.4.1"' \
             'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
             'package/name="شورش به کشور"' \
             'package/signed=true' \
