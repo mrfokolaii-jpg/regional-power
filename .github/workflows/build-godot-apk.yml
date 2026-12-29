@@ -17,8 +17,13 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates"
           cp -a /root/.local/share/godot/export_templates/. "$HOME/.local/share/godot/export_templates/"
           test -f "$HOME/.local/share/godot/export_templates/4.2.2.stable/android_debug.apk"
+
+          # Rename camera filenames -> walk/punch/kick/special.jpg
+          bash tools/rename_sprites.sh || true
+
           python3 tools/patch_walk_anim.py || true
           python3 tools/patch_ui_layout.py || true
+          python3 tools/patch_sprites.py || true
           sed -i 's/var dmg :=/var dmg: int =/g' godot/scripts/main.gd || true
           sed -i 's/Regional Power/شورش به کشور/g' godot/scripts/main.gd || true
           rm -f godot/scripts/stage/stage_db.gd
@@ -42,7 +47,6 @@ jobs:
             done
           fi
 
-          # Better silhouettes if real PNGs missing / empty
           bash tools/gen_better_chars.sh || true
 
           if command -v convert >/dev/null 2>&1; then
@@ -65,6 +69,7 @@ jobs:
           elif [ -f godot/icon.jpg ]; then
             sed -i 's|config/icon=".*"|config/icon="res://icon.jpg"|' godot/project.godot
           fi
+          ls -la godot/assets/sprites/*/*.jpg 2>/dev/null || true
           ls -la godot/assets/characters/ godot/assets/stages/ || true
 
       - name: Keystore + export preset
@@ -114,8 +119,8 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=16' \
-            'version/name="1.5.0"' \
+            'version/code=17' \
+            'version/name="1.6.0"' \
             'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
             'package/name="شورش به کشور"' \
             'package/signed=true' \
@@ -144,7 +149,7 @@ jobs:
         run: |
           set -e
           GODOT=$(command -v godot)
-          "$GODOT" --headless --path . --import 2>&1 | tail -30 || true
+          "$GODOT" --headless --path . --import 2>&1 | tail -40 || true
 
           mkdir -p "$HOME/.config/godot" /root/.config/godot
           for DEST in "$HOME/.config/godot/editor_settings-4.tres" "$HOME/.config/godot/editor_settings-4.2.tres" /root/.config/godot/editor_settings-4.tres; do
