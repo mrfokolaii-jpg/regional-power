@@ -1,0 +1,100 @@
+{
+ "city": "کرج",
+ "level": "محله‌ی فردیس",
+ "id": "05_fardis",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 9902,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../karaj_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "05_fardis_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9752,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2660,
+   "camera_lock": [
+    1700,
+    3620
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4120,
+   "camera_lock": [
+    3160,
+    5080
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5581,
+   "camera_lock": [
+    4621,
+    6541
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7041,
+   "camera_lock": [
+    6081,
+    8001
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8502,
+   "camera_lock": [
+    7542,
+    9462
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1612,
+  3318,
+  4951,
+  6657,
+  8269
+ ]
+}

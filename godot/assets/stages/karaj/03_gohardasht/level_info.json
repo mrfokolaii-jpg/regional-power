@@ -1,0 +1,100 @@
+{
+ "city": "کرج",
+ "level": "محله‌ی گوهردشت",
+ "id": "03_gohardasht",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 9438,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../karaj_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "03_gohardasht_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9288,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2567,
+   "camera_lock": [
+    1607,
+    3527
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 3935,
+   "camera_lock": [
+    2975,
+    4895
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5302,
+   "camera_lock": [
+    4342,
+    6262
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 6670,
+   "camera_lock": [
+    5710,
+    7630
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8038,
+   "camera_lock": [
+    7078,
+    8998
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1603,
+  3119,
+  4719,
+  6235,
+  7838
+ ]
+}

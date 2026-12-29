@@ -1,0 +1,100 @@
+{
+ "city": "کرج",
+ "level": "محله‌ی حصارک",
+ "id": "07_hesarak",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10306,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../karaj_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "07_hesarak_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10156,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2741,
+   "camera_lock": [
+    1781,
+    3701
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4282,
+   "camera_lock": [
+    3322,
+    5242
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5823,
+   "camera_lock": [
+    4863,
+    6783
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7364,
+   "camera_lock": [
+    6404,
+    8324
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8906,
+   "camera_lock": [
+    7946,
+    9866
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1522,
+  3573,
+  5153,
+  7204,
+  8726
+ ]
+}

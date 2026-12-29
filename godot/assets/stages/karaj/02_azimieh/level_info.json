@@ -1,0 +1,100 @@
+{
+ "city": "کرج",
+ "level": "محله‌ی عظیمیه",
+ "id": "02_azimieh",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10658,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../karaj_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "02_azimieh_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10508,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2811,
+   "camera_lock": [
+    1851,
+    3771
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4423,
+   "camera_lock": [
+    3463,
+    5383
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 6034,
+   "camera_lock": [
+    5074,
+    6994
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7646,
+   "camera_lock": [
+    6686,
+    8606
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 9258,
+   "camera_lock": [
+    8298,
+    10218
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1706,
+  3554,
+  5329,
+  7035,
+  8883
+ ]
+}

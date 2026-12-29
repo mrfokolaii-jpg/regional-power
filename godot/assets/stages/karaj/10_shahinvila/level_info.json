@@ -1,0 +1,100 @@
+{
+ "city": "کرج",
+ "level": "محله‌ی شاهین‌ویلا",
+ "id": "10_shahinvila",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10344,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../karaj_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "10_shahinvila_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10194,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2748,
+   "camera_lock": [
+    1788,
+    3708
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4297,
+   "camera_lock": [
+    3337,
+    5257
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5846,
+   "camera_lock": [
+    4886,
+    6806
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7395,
+   "camera_lock": [
+    6435,
+    8355
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8944,
+   "camera_lock": [
+    7984,
+    9904
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1713,
+  3456,
+  5172,
+  6885,
+  8628
+ ]
+}
