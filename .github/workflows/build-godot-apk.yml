@@ -29,9 +29,11 @@ jobs:
           python3 tools/patch_sprites.py || true
           python3 tools/patch_ui_menu.py || true
           python3 tools/patch_stage_bg.py || true
+          python3 tools/patch_stage_bg_fallback.py || true
           python3 tools/patch_photoreal.py || true
           python3 tools/patch_vfx_pack.py || true
           python3 tools/patch_real_chars.py || true
+          python3 tools/patch_single_frame_char.py || true
           sed -i 's/var dmg :=/var dmg: int =/g' godot/scripts/main.gd || true
           sed -i 's/Regional Power/شورش به کشور/g' godot/scripts/main.gd || true
           rm -f godot/scripts/stage/stage_db.gd
@@ -62,12 +64,10 @@ jobs:
           bash tools/gen_better_chars.sh || true
           bash tools/rename_ui.sh || true
 
-          echo "=== characters ==="
+          echo "=== stages sample ==="
+          ls godot/assets/stages/tehran 2>/dev/null | head -20 || true
+          ls godot/assets/stages/isfahan 2>/dev/null | head -10 || true
           ls -la godot/assets/characters/ 2>/dev/null || true
-          echo "=== sprites ==="
-          ls -la godot/assets/sprites/*/*.jpg 2>/dev/null || true
-          echo "=== ui ==="
-          ls -la godot/assets/ui/ 2>/dev/null || true
 
           if [ -f godot/icon.jpg ] && command -v convert >/dev/null 2>&1; then
             convert -resize 192x192 godot/icon.jpg godot/icon.png || true
@@ -125,8 +125,8 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=23' \
-            'version/name="1.9.1"' \
+            'version/code=24' \
+            'version/name="1.9.2"' \
             'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
             'package/name="شورش به کشور"' \
             'package/signed=true' \
