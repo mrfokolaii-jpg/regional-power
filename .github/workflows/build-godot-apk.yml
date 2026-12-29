@@ -18,20 +18,20 @@ jobs:
           cp -a /root/.local/share/godot/export_templates/. "$HOME/.local/share/godot/export_templates/"
           test -f "$HOME/.local/share/godot/export_templates/4.2.2.stable/android_debug.apk"
 
-          # Rename camera filenames -> walk/punch/kick/special.jpg
           bash tools/rename_sprites.sh || true
 
           python3 tools/patch_walk_anim.py || true
           python3 tools/patch_ui_layout.py || true
           python3 tools/patch_sprites.py || true
+          python3 tools/patch_ui_menu.py || true
           sed -i 's/var dmg :=/var dmg: int =/g' godot/scripts/main.gd || true
           sed -i 's/Regional Power/شورش به کشور/g' godot/scripts/main.gd || true
           rm -f godot/scripts/stage/stage_db.gd
 
-          mkdir -p godot/assets/characters godot/assets/stages
+          mkdir -p godot/assets/characters godot/assets/stages godot/assets/ui
 
           if [ -d godot/assets/pack ]; then
-            for name in iran russia china korea tehran isfahan; do
+            for name in iran russia china korea tehran isfahan char_select intro; do
               if [ -f "godot/assets/pack/${name}.n" ]; then
                 n=$(cat "godot/assets/pack/${name}.n")
                 : > /tmp/${name}.b64
@@ -40,6 +40,8 @@ jobs:
                 done
                 if [ "$name" = tehran ] || [ "$name" = isfahan ]; then
                   base64 -d /tmp/${name}.b64 > "godot/assets/stages/${name}.jpg" 2>/dev/null || true
+                elif [ "$name" = char_select ] || [ "$name" = intro ]; then
+                  base64 -d /tmp/${name}.b64 > "godot/assets/ui/${name}.jpg" 2>/dev/null || true
                 else
                   base64 -d /tmp/${name}.b64 > "godot/assets/characters/${name}.png" 2>/dev/null || true
                 fi
@@ -69,8 +71,8 @@ jobs:
           elif [ -f godot/icon.jpg ]; then
             sed -i 's|config/icon=".*"|config/icon="res://icon.jpg"|' godot/project.godot
           fi
+          ls -la godot/assets/ui/ 2>/dev/null || true
           ls -la godot/assets/sprites/*/*.jpg 2>/dev/null || true
-          ls -la godot/assets/characters/ godot/assets/stages/ || true
 
       - name: Keystore + export preset
         run: |
@@ -119,8 +121,8 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=17' \
-            'version/name="1.6.0"' \
+            'version/code=18' \
+            'version/name="1.7.0"' \
             'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
             'package/name="شورش به کشور"' \
             'package/signed=true' \
