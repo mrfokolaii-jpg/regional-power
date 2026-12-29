@@ -1,0 +1,100 @@
+{
+ "city": "قم",
+ "level": "محله‌ی حرم حضرت معصومه",
+ "id": "01_haram",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10438,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../qom_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "01_haram_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10288,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2767,
+   "camera_lock": [
+    1807,
+    3727
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4335,
+   "camera_lock": [
+    3375,
+    5295
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5902,
+   "camera_lock": [
+    4942,
+    6862
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7470,
+   "camera_lock": [
+    6510,
+    8430
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 9038,
+   "camera_lock": [
+    8078,
+    9998
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1675,
+  3521,
+  5219,
+  7065,
+  8740
+ ]
+}

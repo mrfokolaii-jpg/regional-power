@@ -1,0 +1,100 @@
+{
+ "city": "قم",
+ "level": "محله‌ی بازار و خیابان آذر",
+ "id": "02_bazar",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 11344,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../qom_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "02_bazar_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 11194,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2948,
+   "camera_lock": [
+    1988,
+    3908
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4697,
+   "camera_lock": [
+    3737,
+    5657
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 6446,
+   "camera_lock": [
+    5486,
+    7406
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 8195,
+   "camera_lock": [
+    7235,
+    9155
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 9944,
+   "camera_lock": [
+    8984,
+    10904
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  2007,
+  3936,
+  5672,
+  7679,
+  9608
+ ]
+}

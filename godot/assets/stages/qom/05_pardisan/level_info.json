@@ -1,0 +1,100 @@
+{
+ "city": "قم",
+ "level": "محله‌ی پردیسان",
+ "id": "05_pardisan",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10800,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../qom_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "05_pardisan_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10650,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2840,
+   "camera_lock": [
+    1880,
+    3800
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4480,
+   "camera_lock": [
+    3520,
+    5440
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 6120,
+   "camera_lock": [
+    5160,
+    7080
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7760,
+   "camera_lock": [
+    6800,
+    8720
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 9400,
+   "camera_lock": [
+    8440,
+    10360
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1686,
+  3484,
+  5400,
+  7086,
+  8884
+ ]
+}
