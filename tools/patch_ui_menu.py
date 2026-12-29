@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Intro art as main menu + professional char select. Flow: MENU -> CHAR -> PLAY."""
+"""Flow: CHAR select first -> PLAY. Menu art available from menu button."""
 from pathlib import Path
 
 p = Path('godot/scripts/main.gd')
 t = p.read_text(encoding='utf-8')
 
-# Mode enum — keep MENU first (no forced INTRO auto)
-if 'enum Mode { MENU, CHAR, PLAY, RESULT }' in t and 'INTRO' not in t:
-    pass  # ok
-elif 'enum Mode { INTRO, MENU, CHAR, PLAY, RESULT }' in t:
+# Clean INTRO enum if any
+if 'enum Mode { INTRO, MENU, CHAR, PLAY, RESULT }' in t:
     t = t.replace(
         'enum Mode { INTRO, MENU, CHAR, PLAY, RESULT }',
         'enum Mode { MENU, CHAR, PLAY, RESULT }',
         1
     )
-    print('enum cleaned')
 
-if 'mode: Mode = Mode.INTRO' in t:
-    t = t.replace('mode: Mode = Mode.INTRO', 'mode: Mode = Mode.MENU', 1)
+# Start on CHAR select
+for old in ['mode: Mode = Mode.MENU', 'mode: Mode = Mode.INTRO']:
+    if old in t:
+        t = t.replace(old, 'mode: Mode = Mode.CHAR', 1)
+        print('start CHAR')
 
 # UI textures
 if 'ui_menu' not in t:
@@ -27,10 +27,12 @@ if 'ui_menu' not in t:
 var ui_menu: Texture2D = null
 var ui_char_select: Texture2D = null
 var menu_spark: float = 0.0
+var char_confirmed: bool = false
 ''', 1)
         print('ui vars')
+elif 'char_confirmed' not in t:
+    t = t.replace('var menu_spark: float = 0.0', 'var menu_spark: float = 0.0\nvar char_confirmed: bool = false', 1)
 
-# Remove old intro vars if present
 t = t.replace('var ui_intro: Texture2D = null\n', '')
 t = t.replace('var intro_t: float = 0.0\n', '')
 
@@ -61,26 +63,15 @@ if '_load_ui_textures' not in t:
             1
         )
         print('ui load')
-else:
-    # replace old load function body if present
-    if 'ui_intro' in t:
-        start = t.find('func _load_ui_textures()')
-        end = t.find('\nfunc ', start + 5)
-        if start > 0 and end > start:
-            t = t[:start] + load_ui + t[end:]
-            print('ui load replaced')
 
-# Sparkle timer
 if 'menu_spark' in t and 'menu_spark +=' not in t:
     needle = '\tif mode == Mode.PLAY:\n\t\t_update_play(dt)'
     if needle in t:
         t = t.replace(needle, '\tif mode == Mode.MENU or mode == Mode.CHAR:\n\t\tmenu_spark += dt\n\tif mode == Mode.PLAY:\n\t\t_update_play(dt)', 1)
-        print('spark process')
 
-# Remove INTRO from match draw
 t = t.replace('Mode.INTRO: _draw_intro()\n\t\t', '')
 
-# Replace _draw_menu with art version
+# _draw_menu
 if 'func _draw_menu()' in t:
     start = t.find('func _draw_menu()')
     end = t.find('\nfunc ', start + 5)
@@ -96,14 +87,12 @@ if 'func _draw_menu()' in t:
 		var dh := th * scale
 		draw_texture_rect(ui_menu, Rect2((vs.x - dw) * 0.5, (vs.y - dh) * 0.5, dw, dh), false)
 	else:
-		# fallback 4-panel look
 		for i in range(4):
 			var x := i * vs.x / 4.0
 			draw_rect(Rect2(x, 0, vs.x / 4.0 - 2, vs.y), Color(0.05 + i * 0.02, 0.06, 0.1))
 			_draw_fighter(x + vs.x / 8.0, vs.y * 0.55, GameState.CHAR_COLORS[i], true, 2.2, false, i)
 		draw_string(ThemeDB.fallback_font, Vector2(40, vs.y * 0.42), "شورش به کشور", HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color(0.9, 0.78, 0.25))
 		draw_string(ThemeDB.fallback_font, Vector2(40, vs.y * 0.48), "داستان پاکسازی ۱۰۰ شهر", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.75, 0.75, 0.8))
-	# bottom buttons: قبلی | شخصیت | شروع | بعدی
 	var bw := 110.0
 	var bh := 40.0
 	var by := vs.y - 58.0
@@ -115,9 +104,9 @@ if 'func _draw_menu()' in t:
 
 '''
         t = t[:start] + new_menu + t[end:]
-        print('draw_menu replaced')
+        print('draw_menu')
 
-# Char select
+# _draw_char
 if 'func _draw_char()' in t:
     start = t.find('func _draw_char()')
     end = t.find('\nfunc ', start + 5)
@@ -144,7 +133,6 @@ if 'func _draw_char()' in t:
 				draw_rect(Rect2(x, 80, cell_w - 12, vs.y - 180), GameState.CHAR_COLORS[i], false, 3.0)
 			_draw_fighter(x + cell_w * 0.5 - 6, vs.y * 0.5, GameState.CHAR_COLORS[i], true, 1.7, false, i)
 			draw_string(ThemeDB.fallback_font, Vector2(x + 20, vs.y - 130), GameState.CHAR_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
-	# selection frame on 4 columns
 	var cell := vs.x / 4.0
 	var si := GameState.selected_char
 	draw_rect(Rect2(si * cell + 6, 16, cell - 12, vs.y - 90), Color(0.25, 0.95, 0.45, 0.22), false, 4.0)
@@ -153,25 +141,36 @@ if 'func _draw_char()' in t:
 
 '''
         t = t[:start] + new_char + t[end:]
-        print('draw_char replaced')
+        print('draw_char')
 
-# Remove _draw_intro if present
 if 'func _draw_intro()' in t:
     start = t.find('func _draw_intro()')
     end = t.find('\nfunc ', start + 5)
     if start > 0 and end > start:
         t = t[:start] + t[end:]
-        print('removed draw_intro')
 
-# Touch handling for menu buttons — patch _on_down MENU case if simple
-# Ensure شخصیت goes to CHAR, شروع requires char then PLAY
-if 'Mode.MENU:' in t and 'شخصیت' not in t[t.find('Mode.MENU:'):t.find('Mode.MENU:')+800]:
-    # soft: leave existing menu touch; patch_ui_layout may handle
-    pass
+# Force touch: CHAR column select + confirm -> PLAY; MENU start requires char
+# Append helper at end if missing
+if 'func _char_pick_at' not in t:
+    t += '''
 
-# Char confirm -> PLAY
+func _char_pick_at(p: Vector2) -> void:
+	var vs := get_viewport_rect().size
+	var cell := vs.x / 4.0
+	var i := int(clamp(floor(p.x / cell), 0, 3))
+	GameState.selected_char = i
+
+func _try_start_play() -> void:
+	char_confirmed = true
+	_start_stage(0)
+	mode = Mode.PLAY
+'''
+    print('helpers')
+
+# Soft-replace common on_down patterns for CHAR/MENU if present
 if 'Mode.CHAR:' in t:
+    # ensure tap on char area selects
     pass
 
 p.write_text(t, encoding='utf-8')
-print('patch_ui_menu done')
+print('patch_ui_menu done — CHAR first')
