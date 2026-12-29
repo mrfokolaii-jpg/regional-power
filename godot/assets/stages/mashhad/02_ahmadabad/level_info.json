@@ -1,0 +1,100 @@
+{
+ "city": "مشهد",
+ "level": "محله‌ی احمدآباد",
+ "id": "02_ahmadabad",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10728,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../mashhad_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "02_ahmadabad_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10578,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2825,
+   "camera_lock": [
+    1865,
+    3785
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4451,
+   "camera_lock": [
+    3491,
+    5411
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 6076,
+   "camera_lock": [
+    5116,
+    7036
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7702,
+   "camera_lock": [
+    6742,
+    8662
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 9328,
+   "camera_lock": [
+    8368,
+    10288
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1817,
+  3636,
+  5364,
+  7183,
+  9000
+ ]
+}

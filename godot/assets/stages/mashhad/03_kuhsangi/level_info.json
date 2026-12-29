@@ -1,0 +1,100 @@
+{
+ "city": "مشهد",
+ "level": "محله‌ی کوهسنگی",
+ "id": "03_kuhsangi",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 9588,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../mashhad_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "03_kuhsangi_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9438,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2597,
+   "camera_lock": [
+    1637,
+    3557
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 3995,
+   "camera_lock": [
+    3035,
+    4955
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5392,
+   "camera_lock": [
+    4432,
+    6352
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 6790,
+   "camera_lock": [
+    5830,
+    7750
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8188,
+   "camera_lock": [
+    7228,
+    9148
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1648,
+  3164,
+  4794,
+  6442,
+  7958
+ ]
+}
