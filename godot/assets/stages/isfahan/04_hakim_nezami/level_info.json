@@ -1,0 +1,99 @@
+{
+ "level": "محله‌ی حکیم نظامی",
+ "id": "04_hakim_nezami",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 9440,
+ "layers": [
+  {
+   "file": "../isfahan_layer_sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../isfahan_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "04_hakim_nezami_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9290,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2568,
+   "camera_lock": [
+    1608,
+    3528
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 3936,
+   "camera_lock": [
+    2976,
+    4896
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5304,
+   "camera_lock": [
+    4344,
+    6264
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 6672,
+   "camera_lock": [
+    5712,
+    7632
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8040,
+   "camera_lock": [
+    7080,
+    9000
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1518,
+  3110,
+  4713,
+  6319,
+  7837
+ ]
+}

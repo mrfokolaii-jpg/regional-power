@@ -1,0 +1,99 @@
+{
+ "level": "محله‌ی چهارباغ",
+ "id": "01_chaharbagh",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 9600,
+ "layers": [
+  {
+   "file": "../isfahan_layer_sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../isfahan_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "01_chaharbagh_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9450,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2600,
+   "camera_lock": [
+    1640,
+    3560
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4000,
+   "camera_lock": [
+    3040,
+    4960
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5400,
+   "camera_lock": [
+    4440,
+    6360
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 6800,
+   "camera_lock": [
+    5840,
+    7760
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8200,
+   "camera_lock": [
+    7240,
+    9160
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1661,
+  3201,
+  4839,
+  6399,
+  8060
+ ]
+}
