@@ -1,0 +1,100 @@
+{
+ "city": "شیراز",
+ "level": "محله‌ی معالی‌آباد",
+ "id": "05_maaliabad",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 11776,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../shiraz_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "05_maaliabad_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 11626,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 3035,
+   "camera_lock": [
+    2075,
+    3995
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4870,
+   "camera_lock": [
+    3910,
+    5830
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 6705,
+   "camera_lock": [
+    5745,
+    7665
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 8540,
+   "camera_lock": [
+    7580,
+    9500
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 10376,
+   "camera_lock": [
+    9416,
+    11336
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  2014,
+  4030,
+  5888,
+  7904,
+  9918
+ ]
+}

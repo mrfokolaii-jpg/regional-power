@@ -1,0 +1,100 @@
+{
+ "city": "شیراز",
+ "level": "محله‌ی زند و ارگ کریمخان",
+ "id": "01_zand",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10894,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../shiraz_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "01_zand_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10744,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2858,
+   "camera_lock": [
+    1898,
+    3818
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4517,
+   "camera_lock": [
+    3557,
+    5477
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 6176,
+   "camera_lock": [
+    5216,
+    7136
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7835,
+   "camera_lock": [
+    6875,
+    8795
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 9494,
+   "camera_lock": [
+    8534,
+    10454
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1620,
+  3477,
+  5447,
+  7067,
+  8924
+ ]
+}
