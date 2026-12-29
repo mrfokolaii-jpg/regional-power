@@ -1,0 +1,100 @@
+{
+ "city": "تهران",
+ "level": "محله‌ی جردن",
+ "id": "13_jordan",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 9674,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../tehran_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "13_jordan_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9524,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2614,
+   "camera_lock": [
+    1654,
+    3574
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4029,
+   "camera_lock": [
+    3069,
+    4989
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5444,
+   "camera_lock": [
+    4484,
+    6404
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 6859,
+   "camera_lock": [
+    5899,
+    7819
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8274,
+   "camera_lock": [
+    7314,
+    9234
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1592,
+  3124,
+  4837,
+  6369,
+  8082
+ ]
+}

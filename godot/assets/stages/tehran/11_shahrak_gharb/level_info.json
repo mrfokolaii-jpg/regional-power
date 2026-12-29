@@ -1,0 +1,100 @@
+{
+ "city": "تهران",
+ "level": "محله‌ی شهرک غرب",
+ "id": "11_shahrak_gharb",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 11258,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../tehran_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "11_shahrak_gharb_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 11108,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2931,
+   "camera_lock": [
+    1971,
+    3891
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4663,
+   "camera_lock": [
+    3703,
+    5623
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 6394,
+   "camera_lock": [
+    5434,
+    7354
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 8126,
+   "camera_lock": [
+    7166,
+    9086
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 9858,
+   "camera_lock": [
+    8898,
+    10818
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  2168,
+  3865,
+  5629,
+  7326,
+  9494
+ ]
+}

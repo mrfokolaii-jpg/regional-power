@@ -1,0 +1,100 @@
+{
+ "city": "تهران",
+ "level": "محله‌ی سعادت‌آباد",
+ "id": "12_saadatabad",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10114,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../tehran_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "12_saadatabad_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9964,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2702,
+   "camera_lock": [
+    1742,
+    3662
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4205,
+   "camera_lock": [
+    3245,
+    5165
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5708,
+   "camera_lock": [
+    4748,
+    6668
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7211,
+   "camera_lock": [
+    6251,
+    8171
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8714,
+   "camera_lock": [
+    7754,
+    9674
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1560,
+  3288,
+  5057,
+  6617,
+  8386
+ ]
+}

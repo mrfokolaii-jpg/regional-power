@@ -1,0 +1,100 @@
+{
+ "city": "تهران",
+ "level": "محله‌ی تجریش",
+ "id": "06_tajrish",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10276,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../tehran_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "06_tajrish_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10126,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2735,
+   "camera_lock": [
+    1775,
+    3695
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4270,
+   "camera_lock": [
+    3310,
+    5230
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5805,
+   "camera_lock": [
+    4845,
+    6765
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7340,
+   "camera_lock": [
+    6380,
+    8300
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8876,
+   "camera_lock": [
+    7916,
+    9836
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1682,
+  3340,
+  5138,
+  6820,
+  8618
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "city": "تهران",
+ "level": "محله‌ی لاله‌زار و توپخانه",
+ "id": "02_lalehzar",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10028,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../tehran_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "02_lalehzar_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9878,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2685,
+   "camera_lock": [
+    1725,
+    3645
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4171,
+   "camera_lock": [
+    3211,
+    5131
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5656,
+   "camera_lock": [
+    4696,
+    6616
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7142,
+   "camera_lock": [
+    6182,
+    8102
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8628,
+   "camera_lock": [
+    7668,
+    9588
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1590,
+  3292,
+  5014,
+  6716,
+  8306
+ ]
+}
