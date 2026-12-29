@@ -28,6 +28,7 @@ jobs:
           python3 tools/patch_sprites.py || true
           python3 tools/patch_ui_menu.py || true
           python3 tools/patch_stage_bg.py || true
+          python3 tools/patch_photoreal.py || true
           sed -i 's/var dmg :=/var dmg: int =/g' godot/scripts/main.gd || true
           sed -i 's/Regional Power/شورش به کشور/g' godot/scripts/main.gd || true
           rm -f godot/scripts/stage/stage_db.gd
@@ -67,8 +68,6 @@ jobs:
           echo "=== Stages sample ==="
           ls godot/assets/stages/tehran/01_bazar/ 2>/dev/null || true
           ls godot/assets/stages/isfahan/01_chaharbagh/ 2>/dev/null || true
-          echo "=== Sprites ==="
-          ls godot/assets/sprites/*/*.jpg 2>/dev/null | head -20 || true
 
       - name: Keystore + export preset
         run: |
@@ -117,8 +116,8 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=20' \
-            'version/name="1.8.0"' \
+            'version/code=21' \
+            'version/name="1.8.1"' \
             'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
             'package/name="شورش به کشور"' \
             'package/signed=true' \
