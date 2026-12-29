@@ -1,0 +1,100 @@
+{
+ "city": "یزد",
+ "level": "محله‌ی مسجد جامع",
+ "id": "03_jameh",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 9672,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../yazd_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "03_jameh_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 9522,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2614,
+   "camera_lock": [
+    1654,
+    3574
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4028,
+   "camera_lock": [
+    3068,
+    4988
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 5443,
+   "camera_lock": [
+    4483,
+    6403
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 6857,
+   "camera_lock": [
+    5897,
+    7817
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 8272,
+   "camera_lock": [
+    7312,
+    9232
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1543,
+  3163,
+  4836,
+  6379,
+  7999
+ ]
+}

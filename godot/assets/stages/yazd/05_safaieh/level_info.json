@@ -1,0 +1,100 @@
+{
+ "city": "یزد",
+ "level": "محله‌ی صفائیه",
+ "id": "05_safaieh",
+ "time_limit_sec": 180,
+ "height_px": 1080,
+ "width_px": 10718,
+ "layers": [
+  {
+   "file": "../../sky.png",
+   "parallax": 0.08,
+   "repeat_x": true
+  },
+  {
+   "file": "../yazd_layer_far.png",
+   "parallax": 0.3,
+   "repeat_x": true
+  },
+  {
+   "file": "05_safaieh_layer_street.png",
+   "parallax": 1.0,
+   "repeat_x": false
+  }
+ ],
+ "player_start_x": 200,
+ "exit_x": 10568,
+ "building_baseline_y": 840,
+ "sidewalk_y": [
+  840,
+  935
+ ],
+ "walkable_y": [
+  880,
+  1075
+ ],
+ "fight_zones": [
+  {
+   "x": 1200,
+   "camera_lock": [
+    240,
+    2160
+   ],
+   "enemies": 3,
+   "boss": false
+  },
+  {
+   "x": 2823,
+   "camera_lock": [
+    1863,
+    3783
+   ],
+   "enemies": 4,
+   "boss": false
+  },
+  {
+   "x": 4447,
+   "camera_lock": [
+    3487,
+    5407
+   ],
+   "enemies": 5,
+   "boss": false
+  },
+  {
+   "x": 6070,
+   "camera_lock": [
+    5110,
+    7030
+   ],
+   "enemies": 6,
+   "boss": false
+  },
+  {
+   "x": 7694,
+   "camera_lock": [
+    6734,
+    8654
+   ],
+   "enemies": 7,
+   "boss": false
+  },
+  {
+   "x": 9318,
+   "camera_lock": [
+    8358,
+    10278
+   ],
+   "enemies": 1,
+   "boss": true
+  }
+ ],
+ "section_start_x": [
+  0,
+  1998,
+  3679,
+  5359,
+  7357,
+  9038
+ ]
+}
