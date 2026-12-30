@@ -136,8 +136,8 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=28' \
-            'version/name="2.0.3"' \
+            'version/code=29' \
+            'version/name="2.0.4"' \
             'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
             'package/name="شورش به کشور"' \
             'package/signed=true' \
