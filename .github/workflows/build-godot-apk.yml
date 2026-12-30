@@ -11,12 +11,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Restore main.gd + BGM paths
+      - name: Restore main.gd + BGM paths + intro video
         run: |
           set -e
           bash tools/restore_main_bgm.sh
           ls -la godot/assets/audio/ || true
-          grep -n "8bit_war_theme\|war_game_theme" godot/scripts/main.gd | head -20 || true
+          grep -n "8bit_war_theme\|war_game_theme\|Mode.MENU\|_start_stage" godot/scripts/main.gd | head -30 || true
+
+          mkdir -p godot/assets/ui
+          apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          if [ -f "godot/assets/ui/menu_intro_full.mp4" ]; then
+            ffmpeg -y -i "godot/assets/ui/menu_intro_full.mp4" -c:v libtheora -q:v 7 -c:a libvorbis -q:a 4 "godot/assets/ui/menu_intro.ogv" 2>/dev/null || true
+            ffmpeg -y -i "godot/assets/ui/menu_intro_full.mp4" -c:v libtheora -q:v 7 -c:a libvorbis -q:a 4 "godot/assets/ui/menu_intro_full.ogv" 2>/dev/null || true
+            ls -lh godot/assets/ui/*.ogv 2>/dev/null || true
+          fi
+          if [ -f "godot/assets/ui/IMG_20261229_134342_842.jpg" ] && [ ! -f "godot/assets/ui/char_select.jpg" ]; then
+            cp "godot/assets/ui/IMG_20261229_134342_842.jpg" "godot/assets/ui/char_select.jpg"
+          fi
+          if [ -f "godot/assets/ui/menu_intro_full.mp4" ] && [ ! -f "godot/assets/ui/menu.jpg" ]; then
+            ffmpeg -y -ss 1 -i "godot/assets/ui/menu_intro_full.mp4" -vframes 1 "godot/assets/ui/menu.jpg" 2>/dev/null || true
+          fi
 
       - name: Templates + assets + VFX
         run: |
@@ -119,8 +133,8 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=26' \
-            'version/name="2.0.1"' \
+            'version/code=27' \
+            'version/name="2.0.2"' \
             'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
             'package/name="شورش به کشور"' \
             'package/signed=true' \
