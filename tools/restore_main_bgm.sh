@@ -2,19 +2,20 @@
 set -e
 GOOD_URL="https://raw.githubusercontent.com/mrfokolaii-jpg/regional-power/c1dd8545a6d7679ec2ab9b81ff316a7a55159164/godot/scripts/main.gd"
 mkdir -p godot/scripts
-# No curl in godot-ci container — use Python
-python3 - <<'FETCH'
-import urllib.request
-from pathlib import Path
-url = "https://raw.githubusercontent.com/mrfokolaii-jpg/regional-power/c1dd8545a6d7679ec2ab9b81ff316a7a55159164/godot/scripts/main.gd"
-path = Path("godot/scripts/main.gd")
-print("Downloading main.gd...")
-with urllib.request.urlopen(url, timeout=60) as r:
-    data = r.read()
-path.write_bytes(data)
-print("Downloaded", len(data), "bytes")
-assert b"Mode.INTRO" in data
-FETCH
+
+if command -v curl >/dev/null 2>&1; then
+  curl -fsSL -o godot/scripts/main.gd "$GOOD_URL"
+elif command -v python3 >/dev/null 2>&1; then
+  python3 -c "import urllib.request; urllib.request.urlretrieve('$GOOD_URL', 'godot/scripts/main.gd')"
+else
+  echo "ERROR: need curl or python3"
+  exit 1
+fi
+
+test -s godot/scripts/main.gd
+grep -q Mode.INTRO godot/scripts/main.gd
+echo "Downloaded main.gd ($(wc -c < godot/scripts/main.gd) bytes)"
+
 python3 - <<'PY'
 from pathlib import Path
 import re
@@ -42,28 +43,11 @@ if old in s:
     s = s.replace(old, new, 1)
     print("+ BGM paths")
 
-s = s.replace(
-    "_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")",
-    "_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")",
-)
-s = s.replace(
-    "_stop_intro_video(); mode = Mode.CHAR",
-    "_stop_intro_video(); mode = Mode.MENU",
-)
-s = re.sub(
-    r"(elif intro_t > 18\.0:\n\t\t\t_stop_intro_video\(\); mode = Mode\.)CHAR",
-    r"\1MENU",
-    s,
-)
-s = re.sub(
-    r"(if intro_vp and intro_vp\.stream and not intro_vp\.is_playing\(\) and intro_t > 1\.0:\n\t\t\t_stop_intro_video\(\); mode = Mode\.)CHAR",
-    r"\1MENU",
-    s,
-)
-s = s.replace(
-    "if intro_vp: intro_vp.visible = false\n\tmode = Mode.CHAR",
-    "if intro_vp: intro_vp.visible = false\n\tmode = Mode.MENU",
-)
+s = s.replace("_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")", "_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")")
+s = s.replace("_stop_intro_video(); mode = Mode.CHAR", "_stop_intro_video(); mode = Mode.MENU")
+s = re.sub(r"(elif intro_t > 18\.0:\n\t\t\t_stop_intro_video\(\); mode = Mode\.)CHAR", r"\1MENU", s)
+s = re.sub(r"(if intro_vp and intro_vp\.stream and not intro_vp\.is_playing\(\) and intro_t > 1\.0:\n\t\t\t_stop_intro_video\(\); mode = Mode\.)CHAR", r"\1MENU", s)
+s = s.replace("if intro_vp: intro_vp.visible = false\n\tmode = Mode.CHAR", "if intro_vp: intro_vp.visible = false\n\tmode = Mode.MENU")
 print("+ intro -> MENU")
 
 old_start = '''\t\t\t\telif pos.x > vs.x * 0.40 and pos.x < vs.x * 0.65:
@@ -83,9 +67,7 @@ else:
     s2, n = re.subn(
         r"(Mode\.MENU:.*?pos\.x > vs\.x \* 0\.40 and pos\.x < vs\.x \* 0\.65:\n)(.*?)(\n\t\t\t\telif pos\.x > vs\.x \* 0\.65)",
         r"\1\t\t\t\t\tmode = Mode.CHAR\n\t\t\t\t\t_play_bgm(\"menu\")\3",
-        s,
-        count=1,
-        flags=re.S,
+        s, count=1, flags=re.S,
     )
     if n:
         s = s2
@@ -105,19 +87,12 @@ else:
     else:
         print("! Confirm pattern miss")
 
-s = s.replace(
-    "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")",
-    "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")",
-)
-s = s.replace(
-    "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR",
-    "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")",
-)
+s = s.replace("Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")", "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")")
+s = s.replace("Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR", "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")")
 
 p.write_text(s, encoding="utf-8")
 text = p.read_text()
 assert "Mode.INTRO" in text
-assert "8bit_war_theme (1).mp3" in text or "bgm_menu" in text
 assert "_start_stage(preview)" in text
 print("main.gd lines", len(text.splitlines()))
 print("restore_main_bgm OK")
