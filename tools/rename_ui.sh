@@ -4,9 +4,9 @@ set -e
 UI=godot/assets/ui
 mkdir -p "$UI"
 
-# char_select from any IMG_*.jpg or *char*
+# char_select: user's 4-card fighter select image
 if [ ! -f "$UI/char_select.jpg" ]; then
-  for f in "$UI"/IMG_*.jpg "$UI"/*char*.jpg "$UI"/*select*.jpg; do
+  for f in "$UI"/IMG_*.jpg "$UI"/*char*.jpg "$UI"/*select*.jpg "$UI"/*مبارز*; do
     if [ -f "$f" ]; then
       cp "$f" "$UI/char_select.jpg"
       echo "char_select <- $f"
@@ -14,34 +14,28 @@ if [ ! -f "$UI/char_select.jpg" ]; then
     fi
   done
 fi
+# Always prefer newest IMG if char_select missing content
+if [ -f "$UI/IMG_20261229_134342_842.jpg" ]; then
+  cp -f "$UI/IMG_20261229_134342_842.jpg" "$UI/char_select.jpg"
+  echo "char_select <- IMG_20261229_134342_842.jpg"
+fi
 
-# menu from mp4 (extract frame) or jpg
+# menu.jpg from intro video frame
 if [ ! -f "$UI/menu.jpg" ]; then
-  # prefer mp4 intro
   MP4=""
-  for f in "$UI"/*.mp4 "$UI"/*menu* "$UI"/*intro*; do
-    if [ -f "$f" ] && echo "$f" | grep -qi '\.mp4$'; then
-      MP4="$f"
-      break
-    fi
+  for f in "$UI"/menu_intro_full.mp4 "$UI"/*.mp4; do
+    if [ -f "$f" ]; then MP4="$f"; break; fi
   done
-  if [ -n "$MP4" ]; then
-    if command -v ffmpeg >/dev/null 2>&1; then
-      ffmpeg -y -i "$MP4" -ss 4 -vframes 1 -q:v 3 "$UI/menu.jpg" 2>/dev/null || \
-      ffmpeg -y -i "$MP4" -ss 2 -vframes 1 -q:v 3 "$UI/menu.jpg" 2>/dev/null || true
-      echo "menu.jpg from $MP4 via ffmpeg"
-    elif command -v convert >/dev/null 2>&1; then
-      convert "${MP4}[40]" "$UI/menu.jpg" 2>/dev/null || true
-      echo "menu.jpg from $MP4 via convert"
-    fi
+  if [ -n "$MP4" ] && command -v ffmpeg >/dev/null 2>&1; then
+    ffmpeg -y -i "$MP4" -ss 3 -vframes 1 -q:v 2 "$UI/menu.jpg" 2>/dev/null || \
+    ffmpeg -y -i "$MP4" -ss 1 -vframes 1 -q:v 2 "$UI/menu.jpg" 2>/dev/null || true
+    echo "menu.jpg from $MP4"
   fi
 fi
 
-# intro video for Godot (Theora/Vorbis)
 if [ -f "$UI/menu_intro_full.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
-  ffmpeg -y -i "$UI/menu_intro_full.mp4" \
-    -c:v libtheora -q:v 7 -c:a libvorbis -q:a 5 \
-    "$UI/menu_intro.ogv" || { rm -f "$UI/menu_intro.ogv"; echo "ogv failed"; }
+  ffmpeg -y -i "$UI/menu_intro_full.mp4" -c:v libtheora -q:v 7 -an \
+    "$UI/menu_intro.ogv" 2>/dev/null || rm -f "$UI/menu_intro.ogv"
 fi
 
 ls -la "$UI" || true

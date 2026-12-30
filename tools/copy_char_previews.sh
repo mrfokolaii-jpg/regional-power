@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copy first available sprite frame to assets/characters/{country}.jpg for menu/char select
+# Copy sprite walk frame to assets/characters/{country}.jpg/.png
 set -e
 SPR="godot/assets/sprites"
 DST="godot/assets/characters"
@@ -15,7 +15,6 @@ copy_one() {
       return 0
     fi
   done
-  # any jpg left
   local any
   any=$(ls "$SPR/$name"/*.jpg 2>/dev/null | head -1 || true)
   if [ -n "$any" ]; then
@@ -31,11 +30,12 @@ for c in iran russia china korea; do
   copy_one "$c" || true
 done
 
-# Prefer png if convert available
 if command -v convert >/dev/null 2>&1; then
   for c in iran russia china korea; do
     if [ -f "$DST/$c.jpg" ]; then
-      convert "$DST/$c.jpg" -resize 512x512\> "$DST/$c.png" || true
+      # Crop first frame if horizontal strip (8 figures side by side)
+      convert "$DST/$c.jpg" -crop "12.5%x100%+0+0" +repage -resize 512x512\> "$DST/$c.png" 2>/dev/null \
+        || convert "$DST/$c.jpg" -resize 512x512\> "$DST/$c.png" || true
       echo "png $c"
     fi
   done
