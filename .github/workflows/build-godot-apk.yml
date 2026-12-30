@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Templates + assets (no destructive script patches)
+      - name: Templates + assets + VFX
         run: |
           set -e
           mkdir -p "$HOME/.local/share/godot/export_templates"
@@ -20,7 +20,6 @@ jobs:
 
           apt-get update -qq && apt-get install -y -qq ffmpeg imagemagick >/dev/null 2>&1 || true
 
-          # Only rename/copy assets — do NOT rewrite main.gd
           bash tools/rename_sprites.sh || true
           bash tools/rename_ui.sh || true
           bash tools/copy_char_previews.sh || true
@@ -50,9 +49,12 @@ jobs:
           bash tools/copy_char_previews.sh || true
           bash tools/rename_ui.sh || true
 
+          # Non-destructive VFX only
+          python3 tools/apply_vfx_to_main.py || true
+
           echo "=== CHECKLIST ==="
           echo "main.gd lines: $(wc -l < godot/scripts/main.gd)"
-          grep -n "ui_char_select\|_draw_fighter\|bg_street\|Mode.CHAR" godot/scripts/main.gd | head -20 || true
+          grep -n "ui_char_select\|_draw_tree\|_draw_fighter\|bg_street\|Mode.CHAR\|Golden" godot/scripts/main.gd | head -30 || true
           ls -la godot/assets/ui/ || true
           ls godot/assets/sprites/iran/ 2>/dev/null | head -10 || true
           ls godot/assets/stages/tehran/01_bazar/ 2>/dev/null || true
