@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Templates + assets + script fixes
+      - name: Templates + assets (no destructive script patches)
         run: |
           set -e
           mkdir -p "$HOME/.local/share/godot/export_templates"
@@ -20,23 +20,10 @@ jobs:
 
           apt-get update -qq && apt-get install -y -qq ffmpeg imagemagick >/dev/null 2>&1 || true
 
+          # Only rename/copy assets — do NOT rewrite main.gd
           bash tools/rename_sprites.sh || true
           bash tools/rename_ui.sh || true
           bash tools/copy_char_previews.sh || true
-
-          python3 tools/patch_walk_anim.py || true
-          python3 tools/patch_ui_layout.py || true
-          python3 tools/patch_sprites.py || true
-          python3 tools/patch_ui_menu.py || true
-          python3 tools/patch_stage_bg.py || true
-          python3 tools/patch_stage_bg_fallback.py || true
-          python3 tools/patch_photoreal.py || true
-          python3 tools/patch_vfx_pack.py || true
-          python3 tools/patch_real_chars.py || true
-          python3 tools/patch_single_frame_char.py || true
-          sed -i 's/var dmg :=/var dmg: int =/g' godot/scripts/main.gd || true
-          sed -i 's/Regional Power/شورش به کشور/g' godot/scripts/main.gd || true
-          rm -f godot/scripts/stage/stage_db.gd
 
           mkdir -p godot/assets/characters godot/assets/stages godot/assets/ui godot/shaders
 
@@ -61,13 +48,15 @@ jobs:
 
           bash tools/rename_sprites.sh || true
           bash tools/copy_char_previews.sh || true
-          bash tools/gen_better_chars.sh || true
           bash tools/rename_ui.sh || true
 
-          echo "=== stages sample ==="
-          ls godot/assets/stages/tehran 2>/dev/null | head -20 || true
-          ls godot/assets/stages/isfahan 2>/dev/null | head -10 || true
-          ls -la godot/assets/characters/ 2>/dev/null || true
+          echo "=== CHECKLIST ==="
+          echo "main.gd lines: $(wc -l < godot/scripts/main.gd)"
+          grep -n "ui_char_select\|_draw_fighter\|bg_street\|Mode.CHAR" godot/scripts/main.gd | head -20 || true
+          ls -la godot/assets/ui/ || true
+          ls godot/assets/sprites/iran/ 2>/dev/null | head -10 || true
+          ls godot/assets/stages/tehran/01_bazar/ 2>/dev/null || true
+          ls godot/assets/characters/ 2>/dev/null || true
 
           if [ -f godot/icon.jpg ] && command -v convert >/dev/null 2>&1; then
             convert -resize 192x192 godot/icon.jpg godot/icon.png || true
@@ -125,8 +114,8 @@ jobs:
             'keystore/release=""' \
             'keystore/release_user=""' \
             'keystore/release_password=""' \
-            'version/code=24' \
-            'version/name="1.9.2"' \
+            'version/code=25' \
+            'version/name="2.0.0"' \
             'package/unique_name="com.mrfokolaii.shureshbekeshvar"' \
             'package/name="شورش به کشور"' \
             'package/signed=true' \
@@ -150,12 +139,12 @@ jobs:
           echo "SDK=$SDK" >> "$GITHUB_ENV"
           echo "JAVA_HOME_DIR=$JAVA_HOME_DIR" >> "$GITHUB_ENV"
 
-      - name: Import then write editor settings then export
+      - name: Import then export APK
         working-directory: godot
         run: |
           set -e
           GODOT=$(command -v godot)
-          "$GODOT" --headless --path . --import 2>&1 | tail -50 || true
+          "$GODOT" --headless --path . --import 2>&1 | tail -80 || true
 
           mkdir -p "$HOME/.config/godot" /root/.config/godot
           for DEST in "$HOME/.config/godot/editor_settings-4.tres" "$HOME/.config/godot/editor_settings-4.2.tres" /root/.config/godot/editor_settings-4.tres; do
