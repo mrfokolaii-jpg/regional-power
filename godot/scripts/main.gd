@@ -8,6 +8,7 @@ var char_confirmed: bool = false
 var intro_t: float = 0.0
 var intro_vp: VideoStreamPlayer = null
 var bgm: AudioStreamPlayer = null
+var current_bgm: String = ""
 var php: int = 100
 var max_hp: int = 100
 var kills: int = 0
@@ -85,7 +86,7 @@ func _ready() -> void:
 	stages = StageDB.all(); preview = GameState.unlocked_stage; _layout_buttons()
 	intro_vp = get_node_or_null("IntroVideo") as VideoStreamPlayer
 	bgm = get_node_or_null("BGM") as AudioStreamPlayer
-	_start_bgm(); mode = Mode.INTRO; _play_intro_video()
+	mode = Mode.INTRO; _play_intro_video(); _play_bgm("menu")
 	set_process(true); set_process_input(true)
 
 func _play_intro_video() -> void:
@@ -105,17 +106,30 @@ func _play_intro_video() -> void:
 func _stop_intro_video() -> void:
 	if intro_vp: intro_vp.stop(); intro_vp.visible = false
 
-func _start_bgm() -> void:
+func _play_bgm(kind: String) -> void:
 	if bgm == null:
 		bgm = get_node_or_null("BGM") as AudioStreamPlayer
 	if bgm == null:
 		bgm = AudioStreamPlayer.new(); bgm.name = "BGM"; bgm.volume_db = -6.0; add_child(bgm)
-	for p in ["res://assets/audio/bgm_action.ogg", "res://assets/audio/bgm.ogg"]:
+	if kind == current_bgm and bgm.playing:
+		return
+	var paths: Array = []
+	if kind == "menu":
+		paths = ["res://assets/audio/bgm_menu.ogg", "res://assets/audio/bgm_menu.mp3", "res://assets/audio/8bit_war_theme.ogg", "res://assets/audio/8bit_war_theme.mp3"]
+	else:
+		paths = ["res://assets/audio/bgm_action.ogg", "res://assets/audio/bgm_action.mp3", "res://assets/audio/war_game_theme_intense.ogg", "res://assets/audio/war_game_theme_intense.mp3", "res://assets/audio/bgm.ogg"]
+	for p in paths:
 		if ResourceLoader.exists(p):
 			var stream = load(p)
 			if stream:
-				if stream is AudioStreamOggVorbis: stream.loop = true
-				bgm.stream = stream; bgm.play(); return
+				if stream is AudioStreamOggVorbis:
+					stream.loop = true
+				elif stream is AudioStreamMP3:
+					stream.loop = true
+				bgm.stream = stream
+				bgm.play()
+				current_bgm = kind
+				return
 
 func _layout_buttons() -> void:
 	var vs := get_viewport_rect().size
@@ -142,15 +156,15 @@ func _process(dt: float) -> void:
 	if mode == Mode.INTRO:
 		intro_t += dt
 		if intro_vp and intro_vp.stream and not intro_vp.is_playing() and intro_t > 1.0:
-			_stop_intro_video(); mode = Mode.CHAR
+			_stop_intro_video(); mode = Mode.CHAR; _play_bgm("menu")
 		elif intro_t > 18.0:
-			_stop_intro_video(); mode = Mode.CHAR
+			_stop_intro_video(); mode = Mode.CHAR; _play_bgm("menu")
 	if mode == Mode.RESULT and win and auto_next_t > 0.0:
 		auto_next_t -= dt
 		if auto_next_t <= 0.0:
 			auto_next_t = 0.0
 			if preview < 100 and preview + 1 <= GameState.unlocked_stage: _start_stage(preview + 1)
-			else: mode = Mode.MENU
+			else: mode = Mode.MENU; _play_bgm("menu")
 	if mode == Mode.PLAY: _update_play(dt)
 	queue_redraw()
 
@@ -186,7 +200,7 @@ func _update_play(dt: float) -> void:
 				if Time.get_ticks_msec() - e.last_hit > 600:
 					e.last_hit = Time.get_ticks_msec()
 					php = maxi(0, php - e.dmg); shake = 0.28; _fx(px, py - 50.0, 0.2, 1)
-					if php <= 0: mode = Mode.RESULT; win = false; auto_next_t = 0.0
+					if php <= 0: mode = Mode.RESULT; win = false; auto_next_t = 0.0; _play_bgm("menu")
 		for i in range(enemies.size() - 1, -1, -1):
 			if enemies[i].hp <= 0: enemies.remove_at(i)
 		if kills >= need and enemies.is_empty():
@@ -215,7 +229,7 @@ func _start_stage(n: int) -> void:
 			var img := Image.load_from_file(street_p)
 			if img: bg_street = ImageTexture.create_from_image(img)
 		if bg_street: bg_street_w = float(bg_street.get_width())
-	mode = Mode.PLAY; _toast("%s" % city)
+	mode = Mode.PLAY; _play_bgm("action"); _toast("%s" % city)
 
 func _toast(m: String) -> void:
 	msg = m; msg_t = 3.0
@@ -242,12 +256,10 @@ func _draw_intro() -> void:
 
 func _draw_menu() -> void:
 	var vs := get_viewport_rect().size
-	# شفاف — بدون لایه تیره و بدون تصویر اضافه سمت راست
 	if ui_menu != null:
 		draw_texture_rect(ui_menu, Rect2(Vector2.ZERO, vs), false)
 	else:
 		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.03, 0.05, 0.09))
-	var lock := preview > GameState.unlocked_stage
 	draw_string(ThemeDB.fallback_font, Vector2(24, 36), "مرحله %d/100" % preview, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.92))
 	_btn(Rect2(vs.x * 0.04, vs.y - 100, 140, 56), "قبلی")
 	_btn(Rect2(vs.x * 0.22, vs.y - 100, 160, 56), "شخصیت")
@@ -370,16 +382,16 @@ func _on_down(pos: Vector2, idx: int) -> void:
 	var vs := get_viewport_rect().size
 	match mode:
 		Mode.INTRO:
-			_stop_intro_video(); mode = Mode.CHAR
+			_stop_intro_video(); mode = Mode.CHAR; _play_bgm("menu")
 		Mode.MENU:
 			if pos.y > vs.y - 110 and pos.y < vs.y - 40:
 				if pos.x > vs.x * 0.04 and pos.x < vs.x * 0.18:
 					preview = maxi(1, preview - 1)
 				elif pos.x > vs.x * 0.20 and pos.x < vs.x * 0.40:
-					mode = Mode.CHAR
+					mode = Mode.CHAR; _play_bgm("menu")
 				elif pos.x > vs.x * 0.40 and pos.x < vs.x * 0.65:
 					if not char_confirmed:
-						mode = Mode.CHAR
+						mode = Mode.CHAR; _play_bgm("menu")
 					elif preview <= GameState.unlocked_stage:
 						_start_stage(preview)
 					else:
@@ -391,10 +403,10 @@ func _on_down(pos: Vector2, idx: int) -> void:
 			if pos.y < vs.y - 60:
 				GameState.selected_char = int(clampf(pos.x / qw, 0, 3))
 			if pos.y > vs.y - 56 and pos.y < vs.y - 12 and pos.x > vs.x * 0.5 - 90 and pos.x < vs.x * 0.5 + 90:
-				GameState.save(); char_confirmed = true; _stop_intro_video(); mode = Mode.MENU
+				GameState.save(); char_confirmed = true; _stop_intro_video(); mode = Mode.MENU; _play_bgm("menu")
 		Mode.RESULT:
 			if pos.y > vs.y * 0.5 + 40 and pos.y < vs.y * 0.5 + 100:
-				auto_next_t = 0.0; mode = Mode.MENU
+				auto_next_t = 0.0; mode = Mode.MENU; _play_bgm("menu")
 		Mode.PLAY:
 			if pos.x < vs.x * 0.38:
 				stick_id = idx; _move_stick(pos)
