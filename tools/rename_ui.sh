@@ -35,21 +35,13 @@ if [ ! -f "$UI/menu.jpg" ]; then
       echo "menu.jpg from $MP4 via convert"
     fi
   fi
-  # fallback any large jpg as menu if still missing
-  if [ ! -f "$UI/menu.jpg" ]; then
-    for f in "$UI"/*.jpg; do
-      if [ -f "$f" ] && [ "$(basename "$f")" != "char_select.jpg" ]; then
-        cp "$f" "$UI/menu.jpg"
-        echo "menu.jpg <- $f"
-        break
-      fi
-    done
-  fi# intro video for Godot (Theora/Vorbis)
+fi
+
+# intro video for Godot (Theora/Vorbis)
 if [ -f "$UI/menu_intro_full.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
   ffmpeg -y -i "$UI/menu_intro_full.mp4" \
     -c:v libtheora -q:v 7 -c:a libvorbis -q:a 5 \
     "$UI/menu_intro.ogv" || { rm -f "$UI/menu_intro.ogv"; echo "ogv failed"; }
-fi
 fi
 
 ls -la "$UI" || true
