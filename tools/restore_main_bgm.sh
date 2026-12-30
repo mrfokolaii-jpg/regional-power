@@ -22,7 +22,6 @@ import re
 p = Path("godot/scripts/main.gd")
 s = p.read_text(encoding="utf-8")
 
-# BGM paths
 old = '''\tif kind == "menu":
 \t\tpaths = ["res://assets/audio/bgm_menu.ogg", "res://assets/audio/bgm_menu.mp3", "res://assets/audio/8bit_war_theme.ogg", "res://assets/audio/8bit_war_theme.mp3"]
 \telse:
@@ -44,7 +43,6 @@ if old in s:
     s = s.replace(old, new, 1)
     print("+ BGM paths")
 
-# intro -> MENU
 s = s.replace("_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")", "_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")")
 s = s.replace("_stop_intro_video(); mode = Mode.CHAR", "_stop_intro_video(); mode = Mode.MENU")
 s = re.sub(r"(elif intro_t > 18\.0:\n\t\t\t_stop_intro_video\(\); mode = Mode\.)CHAR", r"\1MENU", s)
@@ -54,7 +52,6 @@ s = s.replace("Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR; _play_b
 s = s.replace("Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR", "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")")
 print("+ intro -> MENU")
 
-# Start -> CHAR
 old_start = '''\t\t\t\telif pos.x > vs.x * 0.40 and pos.x < vs.x * 0.65:
 \t\t\t\t\tif not char_confirmed:
 \t\t\t\t\t\tmode = Mode.CHAR; _play_bgm("menu")
@@ -69,7 +66,7 @@ if old_start in s:
     s = s.replace(old_start, new_start, 1)
     print("+ Start -> CHAR")
 
-# Replace entire Mode.CHAR input block with large confirm hit zone
+# تأیید فقط پایین سمت راست
 old_char = '''\t\tMode.CHAR:
 \t\t\tvar qw := vs.x / 4.0
 \t\t\tif pos.y < vs.y - 60:
@@ -79,11 +76,11 @@ old_char = '''\t\tMode.CHAR:
 
 new_char = '''\t\tMode.CHAR:
 \t\t\tvar qw := vs.x / 4.0
-\t\t\t# انتخاب کاراکتر از چهار ستون (بالای نوار پایین)
-\t\t\tif pos.y < vs.y - 120:
+\t\t\t# انتخاب کاراکتر (بالای دکمه تأیید)
+\t\t\tif pos.y < vs.y - 110:
 \t\t\t\tGameState.selected_char = int(clampf(floor(pos.x / qw), 0, 3))
-\t\t\t# تأیید: کل نوار پایین صفحه (دکمه سبز عکس + دکمه کد)
-\t\t\telif pos.y >= vs.y - 120:
+\t\t\t# تأیید: فقط پایین سمت راست
+\t\t\telif pos.y >= vs.y - 110 and pos.x >= vs.x * 0.62:
 \t\t\t\tGameState.save()
 \t\t\t\tchar_confirmed = true
 \t\t\t\t_stop_intro_video()
@@ -91,38 +88,39 @@ new_char = '''\t\tMode.CHAR:
 
 if old_char in s:
     s = s.replace(old_char, new_char, 1)
-    print("+ CHAR confirm big hit + start stage")
+    print("+ CHAR confirm bottom-right")
 else:
-    # softer replace of confirm line only
-    if "mode = Mode.MENU; _play_bgm(\"menu\")" in s and "char_confirmed = true" in s:
-        s = s.replace(
-            "GameState.save(); char_confirmed = true; _stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")",
-            "GameState.save(); char_confirmed = true; _stop_intro_video(); _start_stage(preview)",
-            1,
-        )
-        # expand y hit
-        s = s.replace(
-            "if pos.y > vs.y - 56 and pos.y < vs.y - 12 and pos.x > vs.x * 0.5 - 90 and pos.x < vs.x * 0.5 + 90:",
-            "if pos.y >= vs.y - 120:",
-            1,
-        )
-        print("+ CHAR soft confirm fix")
-    else:
-        print("! CHAR block miss")
+    s = s.replace(
+        "GameState.save(); char_confirmed = true; _stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")",
+        "GameState.save(); char_confirmed = true; _stop_intro_video(); _start_stage(preview)",
+        1,
+    )
+    s = s.replace(
+        "if pos.y > vs.y - 56 and pos.y < vs.y - 12 and pos.x > vs.x * 0.5 - 90 and pos.x < vs.x * 0.5 + 90:",
+        "if pos.y >= vs.y - 110 and pos.x >= vs.x * 0.62:",
+        1,
+    )
+    s = s.replace(
+        "if pos.y >= vs.y - 120:",
+        "if pos.y >= vs.y - 110 and pos.x >= vs.x * 0.62:",
+        1,
+    )
+    print("+ CHAR soft bottom-right")
 
-# Bigger confirm button draw
-s = s.replace(
-    '_btn(Rect2(vs.x * 0.5 - 90, vs.y - 56, 180, 44), "تأیید")',
-    '_btn(Rect2(vs.x * 0.2, vs.y - 100, vs.x * 0.6, 80), "تأیید")',
-    1,
-)
-print("+ bigger تأیید button")
+# دکمه تأیید پایین راست
+for old_btn, new_btn in [
+    ('_btn(Rect2(vs.x * 0.5 - 90, vs.y - 56, 180, 44), "تأیید")', '_btn(Rect2(vs.x - 200, vs.y - 100, 180, 72), "تأیید")'),
+    ('_btn(Rect2(vs.x * 0.2, vs.y - 100, vs.x * 0.6, 80), "تأیید")', '_btn(Rect2(vs.x - 200, vs.y - 100, 180, 72), "تأیید")'),
+]:
+    if old_btn in s:
+        s = s.replace(old_btn, new_btn, 1)
+        print("+ confirm button bottom-right draw")
+        break
 
 p.write_text(s, encoding="utf-8")
 text = p.read_text()
 assert "Mode.INTRO" in text
 assert "_start_stage(preview)" in text
-assert "pos.y >= vs.y - 120" in text or "pos.y > vs.y - 120" in text or "_start_stage(preview)" in text
 print("main.gd lines", len(text.splitlines()))
-print("restore_main_bgm OK")
+print("restore_main_bgm OK — confirm bottom-right")
 PY
