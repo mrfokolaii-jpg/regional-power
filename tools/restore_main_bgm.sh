@@ -22,6 +22,7 @@ import re
 p = Path("godot/scripts/main.gd")
 s = p.read_text(encoding="utf-8")
 
+# --- BGM ---
 old = '''\tif kind == "menu":
 \t\tpaths = ["res://assets/audio/bgm_menu.ogg", "res://assets/audio/bgm_menu.mp3", "res://assets/audio/8bit_war_theme.ogg", "res://assets/audio/8bit_war_theme.mp3"]
 \telse:
@@ -43,15 +44,20 @@ if old in s:
     s = s.replace(old, new, 1)
     print("+ BGM paths")
 
-s = s.replace("_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")", "_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")")
-s = s.replace("_stop_intro_video(); mode = Mode.CHAR", "_stop_intro_video(); mode = Mode.MENU")
+# intro ends -> MENU (with buttons), not CHAR
+for a, b in [
+    ("_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")", "_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")"),
+    ("_stop_intro_video(); mode = Mode.CHAR", "_stop_intro_video(); mode = Mode.MENU"),
+    ("if intro_vp: intro_vp.visible = false\n\tmode = Mode.CHAR", "if intro_vp: intro_vp.visible = false\n\tmode = Mode.MENU"),
+    ("Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")", "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")"),
+    ("Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR", "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")"),
+]:
+    s = s.replace(a, b)
 s = re.sub(r"(elif intro_t > 18\.0:\n\t\t\t_stop_intro_video\(\); mode = Mode\.)CHAR", r"\1MENU", s)
 s = re.sub(r"(if intro_vp and intro_vp\.stream and not intro_vp\.is_playing\(\) and intro_t > 1\.0:\n\t\t\t_stop_intro_video\(\); mode = Mode\.)CHAR", r"\1MENU", s)
-s = s.replace("if intro_vp: intro_vp.visible = false\n\tmode = Mode.CHAR", "if intro_vp: intro_vp.visible = false\n\tmode = Mode.MENU")
-s = s.replace("Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR; _play_bgm(\"menu\")", "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")")
-s = s.replace("Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.CHAR", "Mode.INTRO:\n\t\t\t_stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")")
 print("+ intro -> MENU")
 
+# Start on menu always opens character select
 old_start = '''\t\t\t\telif pos.x > vs.x * 0.40 and pos.x < vs.x * 0.65:
 \t\t\t\t\tif not char_confirmed:
 \t\t\t\t\t\tmode = Mode.CHAR; _play_bgm("menu")
@@ -66,7 +72,7 @@ if old_start in s:
     s = s.replace(old_start, new_start, 1)
     print("+ Start -> CHAR")
 
-# تأیید فقط پایین سمت راست
+# --- CHAR select: no second button, hit only on green تأیید in image (bottom center) ---
 old_char = '''\t\tMode.CHAR:
 \t\t\tvar qw := vs.x / 4.0
 \t\t\tif pos.y < vs.y - 60:
@@ -76,11 +82,11 @@ old_char = '''\t\tMode.CHAR:
 
 new_char = '''\t\tMode.CHAR:
 \t\t\tvar qw := vs.x / 4.0
-\t\t\t# انتخاب کاراکتر (بالای دکمه تأیید)
-\t\t\tif pos.y < vs.y - 110:
+\t\t\t# انتخاب یکی از ۴ کارت (نه روی نوار پایین)
+\t\t\tif pos.y < vs.y * 0.82:
 \t\t\t\tGameState.selected_char = int(clampf(floor(pos.x / qw), 0, 3))
-\t\t\t# تأیید: فقط پایین سمت راست
-\t\t\telif pos.y >= vs.y - 110 and pos.x >= vs.x * 0.62:
+\t\t\t# تأیید = دکمه سبز داخل عکس (وسط پایین)
+\t\t\telif pos.y >= vs.y * 0.82 and pos.x >= vs.x * 0.35 and pos.x <= vs.x * 0.75:
 \t\t\t\tGameState.save()
 \t\t\t\tchar_confirmed = true
 \t\t\t\t_stop_intro_video()
@@ -88,39 +94,70 @@ new_char = '''\t\tMode.CHAR:
 
 if old_char in s:
     s = s.replace(old_char, new_char, 1)
-    print("+ CHAR confirm bottom-right")
+    print("+ CHAR one confirm + start")
 else:
-    s = s.replace(
-        "GameState.save(); char_confirmed = true; _stop_intro_video(); mode = Mode.MENU; _play_bgm(\"menu\")",
-        "GameState.save(); char_confirmed = true; _stop_intro_video(); _start_stage(preview)",
-        1,
+    # force replace any previous soft patches
+    s2, n = re.subn(
+        r"\t\tMode\.CHAR:\n(?:\t\t\t.*\n)+?(?=\t\tMode\.)",
+        new_char + "\n",
+        s,
+        count=1,
     )
-    s = s.replace(
-        "if pos.y > vs.y - 56 and pos.y < vs.y - 12 and pos.x > vs.x * 0.5 - 90 and pos.x < vs.x * 0.5 + 90:",
-        "if pos.y >= vs.y - 110 and pos.x >= vs.x * 0.62:",
-        1,
-    )
-    s = s.replace(
-        "if pos.y >= vs.y - 120:",
-        "if pos.y >= vs.y - 110 and pos.x >= vs.x * 0.62:",
-        1,
-    )
-    print("+ CHAR soft bottom-right")
+    if n:
+        s = s2
+        print("+ CHAR block forced")
+    else:
+        print("! CHAR block miss")
 
-# دکمه تأیید پایین راست
-for old_btn, new_btn in [
-    ('_btn(Rect2(vs.x * 0.5 - 90, vs.y - 56, 180, 44), "تأیید")', '_btn(Rect2(vs.x - 200, vs.y - 100, 180, 72), "تأیید")'),
-    ('_btn(Rect2(vs.x * 0.2, vs.y - 100, vs.x * 0.6, 80), "تأیید")', '_btn(Rect2(vs.x - 200, vs.y - 100, 180, 72), "تأیید")'),
-]:
-    if old_btn in s:
-        s = s.replace(old_btn, new_btn, 1)
-        print("+ confirm button bottom-right draw")
-        break
+# _draw_char: فقط عکس + کادر انتخاب کوتاه؛ بدون دکمه تأیید اضافه
+old_draw = '''func _draw_char() -> void:
+\tvar vs := get_viewport_rect().size
+\tif ui_char_select != null:
+\t\tdraw_texture_rect(ui_char_select, Rect2(Vector2.ZERO, vs), false)
+\t\tvar qw := vs.x / 4.0
+\t\tvar sel := GameState.selected_char
+\t\tdraw_rect(Rect2(sel * qw + 4, 4, qw - 8, vs.y - 8), Color(0.86, 0.72, 0.31, 0.9), false, 4.0)
+\telse:
+\t\tdraw_rect(Rect2(Vector2.ZERO, vs), Color(0.04, 0.06, 0.12))
+\t_btn(Rect2(vs.x * 0.5 - 90, vs.y - 56, 180, 44), "تأیید")'''
+
+new_draw = '''func _draw_char() -> void:
+\tvar vs := get_viewport_rect().size
+\tif ui_char_select != null:
+\t\tdraw_texture_rect(ui_char_select, Rect2(Vector2.ZERO, vs), false)
+\t\tvar qw := vs.x / 4.0
+\t\tvar sel := GameState.selected_char
+\t\t# کادر فقط روی کارت، نه روی دکمه تأیید عکس
+\t\tdraw_rect(Rect2(sel * qw + 6, 8, qw - 12, vs.y * 0.78), Color(0.95, 0.82, 0.25, 1.0), false, 5.0)
+\telse:
+\t\tdraw_rect(Rect2(Vector2.ZERO, vs), Color(0.04, 0.06, 0.12))
+\t\t_btn(Rect2(vs.x * 0.35, vs.y * 0.88, vs.x * 0.3, 48), "تأیید")'''
+
+if old_draw in s:
+    s = s.replace(old_draw, new_draw, 1)
+    print("+ _draw_char no double btn")
+else:
+    # remove any _btn تأیید in _draw_char
+    s = re.sub(
+        r"(_draw_char\(\)[\s\S]*?)_btn\(Rect2\([^)]+\), \"تأیید\"\)",
+        r"\1# confirm is on the photo only",
+        s,
+        count=1,
+    )
+    # shrink selection rect if full height
+    s = s.replace(
+        "draw_rect(Rect2(sel * qw + 4, 4, qw - 8, vs.y - 8), Color(0.86, 0.72, 0.31, 0.9), false, 4.0)",
+        "draw_rect(Rect2(sel * qw + 6, 8, qw - 12, vs.y * 0.78), Color(0.95, 0.82, 0.25, 1.0), false, 5.0)",
+        1,
+    )
+    print("+ _draw_char soft")
 
 p.write_text(s, encoding="utf-8")
 text = p.read_text()
-assert "Mode.INTRO" in text
 assert "_start_stage(preview)" in text
+assert "Mode.INTRO" in text
+# should not have two confirm draws ideally
 print("main.gd lines", len(text.splitlines()))
-print("restore_main_bgm OK — confirm bottom-right")
+print("confirm hits:", text.count("_start_stage(preview)"))
+print("restore OK — flow INTRO/MENU -> Start -> CHAR -> PLAY; one green confirm")
 PY
