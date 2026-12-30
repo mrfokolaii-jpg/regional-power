@@ -44,7 +44,12 @@ if [ ! -f "$UI/menu.jpg" ]; then
         break
       fi
     done
-  fi
+  fi# intro video for Godot (Theora/Vorbis)
+if [ -f "$UI/menu_intro_full.mp4" ] && command -v ffmpeg >/dev/null 2>&1; then
+  ffmpeg -y -i "$UI/menu_intro_full.mp4" \
+    -c:v libtheora -q:v 7 -c:a libvorbis -q:a 5 \
+    "$UI/menu_intro.ogv" || { rm -f "$UI/menu_intro.ogv"; echo "ogv failed"; }
+fi
 fi
 
 ls -la "$UI" || true
