@@ -1,11 +1,12 @@
 extends Node2D
-## Regional Power — complete mobile beat-em-up (menu / char / 100 stages)
+## شورش به کشور — منو / انتخاب مبارز / نقشه واقعی / ۱۰۰ مرحله
 
 enum Mode { MENU, CHAR, PLAY, RESULT }
 
-var mode: Mode = Mode.MENU
+var mode: Mode = Mode.CHAR  # اول باید مبارز انتخاب شود
 var preview: int = 1
 var stages: Array = []
+var char_confirmed: bool = false
 
 var php: int = 100
 var max_hp: int = 100
@@ -40,13 +41,21 @@ var kick_cd: float = 0.0
 var jump_cd: float = 0.0
 var special_cd: float = 0.0
 var shielding: bool = false
+var anim_state: String = "idle"  # idle walk punch kick
+var anim_t: float = 0.0
 
 var stick_center: Vector2
 var stick_knob: Vector2
 var stick_r: float = 90.0
 var stick_id: int = -1
-var char_tex: Array = []
+var char_tex: Array = []  # walk sheets
 var char_loaded: bool = false
+var ui_menu: Texture2D = null
+var ui_char_select: Texture2D = null
+var bg_street: Texture2D = null
+var bg_far: Texture2D = null
+var bg_street_w: float = 2000.0
+
 var btn_punch: Rect2
 var btn_kick: Rect2
 var btn_jump: Rect2
@@ -54,29 +63,60 @@ var btn_slide: Rect2
 var btn_special: Rect2
 var btn_shield: Rect2
 
-
 func _load_char_textures() -> void:
 	if char_loaded:
 		return
 	char_tex = [null, null, null, null]
-	var paths := [
-		"res://assets/characters/iran.png",
-		"res://assets/characters/russia.png",
-		"res://assets/characters/china.png",
-		"res://assets/characters/korea.png",
-	]
+	var countries := ["iran", "russia", "china", "korea"]
 	for i in range(4):
-		if ResourceLoader.exists(paths[i]):
-			char_tex[i] = load(paths[i]) as Texture2D
+		var c: String = countries[i]
+		var paths := [
+			"res://assets/characters/%s.png" % c,
+			"res://assets/characters/%s.jpg" % c,
+			"res://assets/sprites/%s/walk.jpg" % c,
+			"res://assets/sprites/%s/special.jpg" % c,
+		]
+		for p in paths:
+			if ResourceLoader.exists(p):
+				char_tex[i] = load(p) as Texture2D
+				break
+			elif FileAccess.file_exists(p):
+				var img := Image.load_from_file(p)
+				if img:
+					char_tex[i] = ImageTexture.create_from_image(img)
+					break
 	char_loaded = true
+
+func _load_ui() -> void:
+	for p in ["res://assets/ui/menu.jpg", "res://assets/ui/menu.png"]:
+		if ResourceLoader.exists(p):
+			ui_menu = load(p) as Texture2D
+			break
+		elif FileAccess.file_exists(p):
+			var img := Image.load_from_file(p)
+			if img:
+				ui_menu = ImageTexture.create_from_image(img)
+				break
+	for p in ["res://assets/ui/char_select.jpg", "res://assets/ui/char_select.png", "res://assets/ui/IMG_20261229_134342_842.jpg"]:
+		if ResourceLoader.exists(p):
+			ui_char_select = load(p) as Texture2D
+			break
+		elif FileAccess.file_exists(p):
+			var img2 := Image.load_from_file(p)
+			if img2:
+				ui_char_select = ImageTexture.create_from_image(img2)
+				break
 
 func _ready() -> void:
 	_load_char_textures()
+	_load_ui()
 	stages = StageDB.all()
 	preview = GameState.unlocked_stage
 	stick_center = Vector2(120, 600)
 	stick_knob = stick_center
 	_layout_buttons()
+	# Always force character select first session
+	mode = Mode.CHAR
 	set_process(true)
 	set_process_input(true)
 
@@ -101,6 +141,10 @@ func _process(dt: float) -> void:
 	if kick_cd > 0.0: kick_cd -= dt
 	if jump_cd > 0.0: jump_cd -= dt
 	if special_cd > 0.0: special_cd -= dt
+	if anim_t > 0.0:
+		anim_t -= dt
+		if anim_t <= 0.0:
+			anim_state = "walk" if absf(move_x) > 0.1 else "idle"
 	for i in range(fx.size() - 1, -1, -1):
 		fx[i].t -= dt
 		if fx[i].t <= 0.0: fx.remove_at(i)
@@ -121,6 +165,8 @@ func _update_play(dt: float) -> void:
 	px = clampf(px + move_x * spd * dt, 60.0, 2200.0)
 	if move_x > 0.12: facing = 1.0
 	elif move_x < -0.12: facing = -1.0
+	if anim_t <= 0.0:
+		anim_state = "walk" if absf(move_x) > 0.1 else "idle"
 	if not on_ground:
 		jump_v += 1450.0 * dt
 		py += jump_v * dt
@@ -219,6 +265,28 @@ func _start_stage(n: int) -> void:
 	on_ground = true
 	jump_v = 0.0
 	auto_next_t = 0.0
+	# Load real map
+	bg_street = null
+	bg_far = null
+	bg_street_w = 2000.0
+	var street_p: String = str(s.get("street_path", ""))
+	var far_p: String = str(s.get("far_path", ""))
+	if street_p != "":
+		if ResourceLoader.exists(street_p):
+			bg_street = load(street_p) as Texture2D
+		elif FileAccess.file_exists(street_p):
+			var img := Image.load_from_file(street_p)
+			if img:
+				bg_street = ImageTexture.create_from_image(img)
+		if bg_street:
+			bg_street_w = float(bg_street.get_width())
+	if far_p != "":
+		if ResourceLoader.exists(far_p):
+			bg_far = load(far_p) as Texture2D
+		elif FileAccess.file_exists(far_p):
+			var img2 := Image.load_from_file(far_p)
+			if img2:
+				bg_far = ImageTexture.create_from_image(img2)
 	mode = Mode.PLAY
 	_toast("%s — %s" % [city, story])
 
@@ -239,13 +307,14 @@ func _draw() -> void:
 
 func _draw_menu() -> void:
 	var vs := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.03, 0.05, 0.09))
-	for i in range(14):
-		var bx := i * (vs.x / 13.0)
-		draw_rect(Rect2(bx, vs.y * 0.4 + (i % 4) * 25.0, vs.x / 14.0, vs.y), Color(0.05, 0.08, 0.12))
+	if ui_menu != null:
+		draw_texture_rect(ui_menu, Rect2(Vector2.ZERO, vs), false)
+		draw_rect(Rect2(0, 0, vs.x, vs.y), Color(0, 0, 0, 0.35))
+	else:
+		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.03, 0.05, 0.09))
 	draw_rect(Rect2(36, 36, vs.x - 72, vs.y - 72), Color(0, 0, 0, 0.55))
-	draw_string(ThemeDB.fallback_font, Vector2(64, 100), "Regional Power", HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color(0.86, 0.72, 0.31))
-	draw_string(ThemeDB.fallback_font, Vector2(64, 140), "داستان پاک‌سازی ۱۰۰ شهر — Godot", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.7, 0.75, 0.8))
+	draw_string(ThemeDB.fallback_font, Vector2(64, 100), "شورش به کشور", HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color(0.86, 0.72, 0.31))
+	draw_string(ThemeDB.fallback_font, Vector2(64, 140), "داستان پاک‌سازی ۱۰۰ شهر", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.7, 0.75, 0.8))
 	draw_string(ThemeDB.fallback_font, Vector2(64, 175), "پیشرفت %d/100    XP %d" % [GameState.unlocked_stage, GameState.xp], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.7, 0.75, 0.8))
 	var ci := GameState.selected_char
 	_draw_fighter(vs.x - 160, vs.y * 0.55, GameState.CHAR_COLORS[ci], true, 2.2, false, ci)
@@ -261,35 +330,58 @@ func _draw_menu() -> void:
 
 func _draw_char() -> void:
 	var vs := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.04, 0.06, 0.12))
-	draw_string(ThemeDB.fallback_font, Vector2(vs.x * 0.5 - 80, 55), "انتخاب مبارز", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(0.86, 0.72, 0.31))
-	var cell_w := (vs.x - 60.0) / 4.0
-	for i in range(4):
-		var x := 30.0 + i * cell_w
-		var sel := i == GameState.selected_char
-		draw_rect(Rect2(x, 90, cell_w - 14, vs.y - 210), Color(0.16, 0.22, 0.14) if sel else Color(0.07, 0.09, 0.14))
-		if sel:
-			draw_rect(Rect2(x, 90, cell_w - 14, vs.y - 210), GameState.CHAR_COLORS[i], false, 3.0)
-		_draw_fighter(x + cell_w * 0.5 - 7, vs.y * 0.52, GameState.CHAR_COLORS[i], true, 1.8, false, i)
-		draw_string(ThemeDB.fallback_font, Vector2(x + cell_w * 0.5 - 30, vs.y - 160), GameState.CHAR_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
-		draw_string(ThemeDB.fallback_font, Vector2(x + cell_w * 0.5 - 30, vs.y - 138), GameState.CHAR_ROLES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GameState.CHAR_COLORS[i])
-	_btn(Rect2(vs.x * 0.5 - 90, vs.y - 48, 180, 40), "تأیید")
+	# Full 4-card image from user
+	if ui_char_select != null:
+		draw_texture_rect(ui_char_select, Rect2(Vector2.ZERO, vs), false)
+		# Selection highlight on chosen quarter
+		var qw := vs.x / 4.0
+		var sel := GameState.selected_char
+		draw_rect(Rect2(sel * qw, 0, qw, vs.y), Color(0.86, 0.72, 0.31, 0.18))
+		draw_rect(Rect2(sel * qw + 4, 4, qw - 8, vs.y - 8), Color(0.86, 0.72, 0.31, 0.9), false, 4.0)
+	else:
+		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.04, 0.06, 0.12))
+		draw_string(ThemeDB.fallback_font, Vector2(vs.x * 0.5 - 80, 55), "انتخاب مبارز", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(0.86, 0.72, 0.31))
+		var cell_w := (vs.x - 60.0) / 4.0
+		for i in range(4):
+			var x := 30.0 + i * cell_w
+			var sel2 := i == GameState.selected_char
+			draw_rect(Rect2(x, 90, cell_w - 14, vs.y - 210), Color(0.16, 0.22, 0.14) if sel2 else Color(0.07, 0.09, 0.14))
+			if sel2:
+				draw_rect(Rect2(x, 90, cell_w - 14, vs.y - 210), GameState.CHAR_COLORS[i], false, 3.0)
+			_draw_fighter(x + cell_w * 0.5 - 7, vs.y * 0.52, GameState.CHAR_COLORS[i], true, 1.8, false, i)
+			draw_string(ThemeDB.fallback_font, Vector2(x + cell_w * 0.5 - 30, vs.y - 160), GameState.CHAR_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(vs.x * 0.5 - 100, 36), "انتخاب مبارز — یک نفر را بزن", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, 0.95))
+	_btn(Rect2(vs.x * 0.5 - 90, vs.y - 56, 180, 44), "تأیید")
 
 func _draw_play() -> void:
 	var vs := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.06, 0.1, 0.16))
 	var sx := (randf() - 0.5) * 14.0 * shake if shake > 0.0 else 0.0
-	draw_set_transform(Vector2(-cam_x + sx, -60), 0, Vector2.ONE)
-	draw_rect(Rect2(cam_x - 80, 540, vs.x + 160, 200), Color(0.12, 0.14, 0.17))
-	for i in range(28):
-		draw_rect(Rect2(i * 95.0, 552, 55, 8), Color(0.2, 0.21, 0.24))
-	for i in range(18):
-		var bx := i * 150.0
-		var bh := 160 + (i * 41) % 140
-		draw_rect(Rect2(bx, 540 - bh, 110, bh), Color(0.07 + (i % 4) * 0.02, 0.09, 0.14))
-		for wy in range(5):
-			for wx in range(2):
-				draw_rect(Rect2(bx + 18 + wx * 40, 540 - bh + 18 + wy * 28, 18, 14), Color(1, 0.82, 0.35, 0.35))
+	var ground_y := 540.0
+	# Real stage map background
+	if bg_street != null:
+		var st_h := float(bg_street.get_height())
+		var st_scale := vs.y / maxf(1.0, st_h)
+		var st_draw_w := bg_street_w * st_scale
+		var st_draw_h := st_h * st_scale
+		var st_y := vs.y - st_draw_h
+		var street_x := -cam_x * 0.85 + sx
+		# Tile if needed
+		var start_x := street_x
+		while start_x > 0:
+			start_x -= st_draw_w
+		var x_pos := start_x
+		while x_pos < vs.x + st_draw_w:
+			draw_texture_rect(bg_street, Rect2(x_pos, st_y, st_draw_w, st_draw_h), false)
+			x_pos += st_draw_w
+	else:
+		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.15, 0.35, 0.55))
+		draw_rect(Rect2(0, ground_y, vs.x, vs.y - ground_y), Color(0.12, 0.14, 0.17))
+		for i in range(18):
+			var bx := fmod(i * 150.0 - cam_x * 0.5, vs.x + 150.0)
+			var bh := 160 + (i * 41) % 140
+			draw_rect(Rect2(bx, ground_y - bh, 110, bh), Color(0.07 + (i % 4) * 0.02, 0.09, 0.14))
+	# World space for fighters
+	draw_set_transform(Vector2(-cam_x + sx, 0), 0, Vector2.ONE)
 	if phase == 0:
 		draw_circle(Vector2(obj_x, 520), 45, Color(1, 0.78, 0.16, 0.28))
 		draw_string(ThemeDB.fallback_font, Vector2(obj_x - 50, 460), "ورود به منطقه", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.82, 0.24))
@@ -307,6 +399,7 @@ func _draw_play() -> void:
 		var a: float = clampf(f.t / 0.45, 0.0, 1.0)
 		draw_circle(Vector2(f.x, f.y), 12 + (0.45 - f.t) * 36, Color(1, 0.55 if f.kind != 2 else 0.27, 0.16, a))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	# HUD
 	draw_rect(Rect2(0, 0, vs.x, 70), Color(0.02, 0.02, 0.04, 0.9))
 	draw_string(ThemeDB.fallback_font, Vector2(14, 26), "جان", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 	draw_rect(Rect2(52, 12, 180, 18), Color(0.14, 0.14, 0.16))
@@ -354,21 +447,33 @@ func _act(r: Rect2, lab: String, col: Color) -> void:
 func _draw_fighter(x: float, y: float, col: Color, face_right: bool, sc: float, armed: bool, style: int) -> void:
 	var s := sc
 	var dir := 1.0 if face_right else -1.0
-	# High-quality sprite for playable characters
+	# ONE person from horizontal sprite strip
 	if style >= 0 and style < char_tex.size() and char_tex[style] != null:
 		var tex: Texture2D = char_tex[style]
+		var tw0: int = tex.get_width()
+		var th0: int = tex.get_height()
+		var frames: int = 1
+		if tw0 > th0 * 2:
+			frames = clampi(int(round(float(tw0) / float(th0))), 2, 12)
+		var fw: int = maxi(1, tw0 / frames)
+		var frame_i: int = 0
+		if absf(move_x) > 0.1 and style == GameState.selected_char:
+			frame_i = int(Time.get_ticks_msec() / 120) % frames
+		elif anim_state == "punch" or anim_state == "kick":
+			frame_i = mini(frames - 1, 2)
+		var src_r := Rect2(frame_i * fw, 0, fw, th0)
 		var th: float = 150.0 * s
-		var tw: float = th * float(tex.get_width()) / float(maxi(1, tex.get_height()))
+		var tw: float = th * float(fw) / float(maxi(1, th0))
 		var dest := Rect2(x - tw * 0.5, y - th, tw, th)
-		draw_circle(Vector2(x, y + 4), tw * 0.28, Color(0, 0, 0, 0.25))
+		draw_circle(Vector2(x, y + 4), tw * 0.28, Color(0, 0, 0, 0.28))
 		if face_right:
-			draw_texture_rect(tex, dest, false)
+			draw_texture_rect_region(tex, dest, src_r)
 		else:
 			draw_set_transform(Vector2(x, 0), 0, Vector2(-1, 1))
-			draw_texture_rect(tex, Rect2(-tw * 0.5, y - th, tw, th), false)
+			draw_texture_rect_region(tex, Rect2(-tw * 0.5, y - th, tw, th), src_r)
 			draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		return
-	# Fallback procedural for enemies
+	# Fallback procedural enemies
 	draw_circle(Vector2(x, y + 6), 22 * s, Color(0, 0, 0, 0.22))
 	draw_rect(Rect2(x - 14 * s, y - 8 * s, 12 * s, 12 * s), Color(0.12, 0.12, 0.14))
 	draw_rect(Rect2(x + 2 * s, y - 8 * s, 12 * s, 12 * s), Color(0.12, 0.12, 0.14))
@@ -417,16 +522,21 @@ func _on_down(pos: Vector2, idx: int) -> void:
 				if pos.x > vs.x * 0.05 and pos.x < vs.x * 0.05 + 130: preview = maxi(1, preview - 1)
 				elif pos.x > vs.x * 0.25 and pos.x < vs.x * 0.25 + 150: mode = Mode.CHAR
 				elif pos.x > vs.x * 0.48 and pos.x < vs.x * 0.48 + 160:
-					if preview <= GameState.unlocked_stage: _start_stage(preview)
+					if not char_confirmed:
+						mode = Mode.CHAR
+						_toast("اول مبارز را انتخاب کن")
+					elif preview <= GameState.unlocked_stage:
+						_start_stage(preview)
 				elif pos.x > vs.x * 0.72 and pos.x < vs.x * 0.72 + 130: preview = mini(100, preview + 1)
 		Mode.CHAR:
-			var cell_w := (vs.x - 60.0) / 4.0
-			for i in range(4):
-				var cx := 30.0 + i * cell_w
-				if pos.x > cx and pos.x < cx + cell_w - 14 and pos.y > 90 and pos.y < vs.y - 120:
-					GameState.selected_char = i
-			if pos.y > vs.y - 48 and pos.y < vs.y - 8 and pos.x > vs.x * 0.5 - 90 and pos.x < vs.x * 0.5 + 90:
+			# 4 equal zones = 4 countries on the card image
+			var qw := vs.x / 4.0
+			if pos.y < vs.y - 60:
+				var i := int(clampf(pos.x / qw, 0, 3))
+				GameState.selected_char = i
+			if pos.y > vs.y - 56 and pos.y < vs.y - 12 and pos.x > vs.x * 0.5 - 90 and pos.x < vs.x * 0.5 + 90:
 				GameState.save()
+				char_confirmed = true
 				mode = Mode.MENU
 		Mode.RESULT:
 			if pos.y > vs.y * 0.5 + 60 and pos.y < vs.y * 0.5 + 108:
@@ -446,65 +556,49 @@ func _on_up(_pos: Vector2, idx: int) -> void:
 		stick_knob = stick_center
 
 func _move_stick(pos: Vector2) -> void:
-	var d: Vector2 = pos - stick_center
-	if d.length() > stick_r: d = d.normalized() * stick_r
+	var d := pos - stick_center
+	if d.length() > stick_r:
+		d = d.normalized() * stick_r
 	stick_knob = stick_center + d
-	move_x = d.x / stick_r
+	move_x = clampf(d.x / stick_r, -1.0, 1.0)
 
 func _press(pos: Vector2) -> void:
-	if btn_punch.has_point(pos): _punch()
-	elif btn_kick.has_point(pos): _kick()
-	elif btn_jump.has_point(pos): _jump()
-	elif btn_slide.has_point(pos): _slide()
-	elif btn_special.has_point(pos): _special()
-	elif btn_shield.has_point(pos): shielding = true
+	if btn_punch.has_point(pos) and punch_cd <= 0.0:
+		punch_cd = 0.35
+		anim_state = "punch"
+		anim_t = 0.25
+		_melee(22, 48.0)
+	elif btn_kick.has_point(pos) and kick_cd <= 0.0:
+		kick_cd = 0.45
+		anim_state = "kick"
+		anim_t = 0.3
+		_melee(28, 55.0)
+	elif btn_jump.has_point(pos) and jump_cd <= 0.0 and on_ground:
+		jump_cd = 0.4
+		on_ground = false
+		jump_v = -520.0
+	elif btn_slide.has_point(pos):
+		px += facing * 80.0
+		_melee(15, 40.0)
+	elif btn_special.has_point(pos) and special_cd <= 0.0:
+		special_cd = 1.2
+		if weapon == 2 and ammo > 0:
+			ammo -= 1
+			bullets.append({"x": px + facing * 30.0, "y": py - 50.0, "vx": facing * 520.0, "life": 1.2, "dmg": 18})
+		else:
+			_melee(40, 70.0)
+	elif btn_shield.has_point(pos):
+		shielding = true
 
-func _punch() -> void:
-	if punch_cd > 0.0: return
-	punch_cd = 0.2
-	if weapon == 2 and ammo > 0:
-		_shoot()
-		return
-	var dmg: int = 16 + GameState.CHAR_PWR[GameState.selected_char] * 4 + (10 if weapon == 1 else 0)
-	_hit_front(72.0, dmg, 0.22)
-
-func _kick() -> void:
-	if kick_cd > 0.0: return
-	kick_cd = 0.3
-	_hit_front(88.0, 24 + GameState.CHAR_PWR[GameState.selected_char] * 3, 0.28)
-
-func _jump() -> void:
-	if not on_ground or jump_cd > 0.0: return
-	jump_cd = 0.38
-	on_ground = false
-	jump_v = -530.0
-
-func _slide() -> void:
-	px += facing * (90.0 + GameState.CHAR_SPD[GameState.selected_char] * 8.0)
-	_hit_front(95.0, 18, 0.2)
-
-func _special() -> void:
-	if special_cd > 0.0: return
-	special_cd = 1.1
-	_hit_front(120.0, 38 + GameState.CHAR_PWR[GameState.selected_char] * 5, 0.4)
-	shake = 0.32
-	_toast("حمله ویژه!")
-
-func _shoot() -> void:
-	if ammo <= 0: return
-	ammo -= 1
-	bullets.append({"x": px + facing * 35.0, "y": py - 50.0, "vx": facing * 720.0, "dmg": 20, "life": 0.75})
-
-func _hit_front(reach: float, dmg: int, t: float) -> void:
+func _melee(dmg: int, reach: float) -> void:
 	for e in enemies:
 		if e.hp <= 0: continue
 		var dx: float = e.x - px
-		if dx * facing > 0.0 and absf(dx) < reach and absf(e.y - py) < 45.0:
+		if absf(dx) < reach and signf(dx) == facing or absf(dx) < reach * 0.5:
 			e.hp -= dmg
-			e.x += facing * 28.0
-			_fx(e.x, e.y - 45.0, t, 1)
-			shake = 0.14
+			_fx(e.x, e.y - 40.0, 0.25, 1)
+			shake = 0.15
 			if e.hp <= 0:
 				e.hp = 0
 				kills += 1
-				_fx(e.x, e.y - 25.0, 0.4, 2)
+				_fx(e.x, e.y - 20.0, 0.4, 2)
